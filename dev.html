@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Developers — MotionPlay</title>
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark"></span>
+        <span>Motion<span class="accent">Play</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="play.html">Play</a>
+        <a href="ai.html">AI</a>
+        <a href="index.html#download" class="btn btn-sm btn-primary">Get the App</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Developers</h1>
+      <p>Build motion-controlled experiences. Everything here is vanilla HTML / CSS / JS and ready for GitHub Pages.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container" style="max-width:720px">
+
+      <div class="content-block">
+        <h2>Quick start</h2>
+        <p>Clone or download this repo and open <code>play.html</code> on localhost (or deploy to GitHub Pages). Camera access requires HTTPS or localhost.</p>
+        <ul>
+          <li><code>index.html</code> — landing page</li>
+          <li><code>play.html</code> — live MoveNet demo</li>
+          <li><code>ai.html</code> — AI explanation</li>
+          <li><code>dev.html</code> — this page</li>
+          <li><code>app.js</code> — pose detection + skeleton drawing</li>
+          <li><code>styles.css</code> — shared design system</li>
+        </ul>
+      </div>
+
+      <div class="content-block">
+        <h2>Core loop (simplified)</h2>
+        <p>1. Load MoveNet Lightning via TensorFlow.js<br>
+           2. Request camera with <code>getUserMedia</code><br>
+           3. On each frame call <code>detector.estimatePoses(video)</code><br>
+           4. Map keypoints → game actions<br>
+           5. Render + optional WebSocket send</p>
+      </div>
+
+      <div class="content-block">
+        <h2>Mapping pose → controls</h2>
+        <p>Normalise by torso height, apply smoothing, then use thresholds:</p>
+        <ul>
+          <li>Hip centre X → horizontal movement / lane</li>
+          <li>Ankle velocity or shoulder rise → jump</li>
+          <li>Head / hip drop → crouch</li>
+          <li>Wrist vs shoulder height → arm gestures</li>
+        </ul>
+        <p>Always add hysteresis so controls don’t flicker.</p>
+      </div>
+
+      <div class="content-block">
+        <h2>WebSocket (multiplayer / live scores)</h2>
+        <p>
+          Keep pose estimation on the client. Only send high-level actions or compressed keypoints:
+        </p>
+        <ul>
+          <li><code>{ jump: true, lane: 1, t: timestamp }</code> — preferred</li>
+          <li>Or filtered keypoints (score &gt; 0.5, rounded coords)</li>
+        </ul>
+        <p>Server should be authoritative for scores and collisions. Clients do prediction + interpolation.</p>
+      </div>
+
+      <div class="content-block">
+        <h2>Roadmap for contributors</h2>
+        <ul>
+          <li>Real mini-games (Dodge, Air Drums, Body Pong…)</li>
+          <li>Calibration screen + difficulty presets</li>
+          <li>Multiplayer room system</li>
+          <li>Native app wrappers (Capacitor / React Native)</li>
+          <li>Better mobile performance (model quantisation, frame skipping)</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center; margin-top:32px">
+        <a href="play.html" class="btn btn-primary">Open live demo</a>
+        <a href="ai.html" class="btn btn-ghost" style="margin-left:10px">AI details</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2026 MotionPlay · Open for contributions</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

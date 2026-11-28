@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI — MotionPlay</title>
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark"></span>
+        <span>Motion<span class="accent">Play</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="play.html">Play</a>
+        <a href="dev.html">Dev</a>
+        <a href="index.html#download" class="btn btn-sm btn-primary">Get the App</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>On-device AI</h1>
+      <p>Everything runs on your phone. No video is ever uploaded. Here’s how the motion engine works.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container" style="max-width:720px">
+
+      <div class="content-block">
+        <h2>MoveNet</h2>
+        <p>
+          We use <strong>TensorFlow.js MoveNet</strong> (SinglePose Lightning) for real-time pose estimation.
+          It detects 17 body keypoints (nose, shoulders, elbows, wrists, hips, knees, ankles) at 30+ FPS on modern phones.
+        </p>
+        <ul>
+          <li>Lightning variant → optimised for speed</li>
+          <li>WebGL backend → GPU acceleration in the browser</li>
+          <li>Native apps will use TensorFlow Lite / Core ML for even better performance</li>
+        </ul>
+      </div>
+
+      <div class="content-block">
+        <h2>Why on-device?</h2>
+        <ul>
+          <li><strong>Privacy</strong> — camera frames never leave the device</li>
+          <li><strong>Latency</strong> — no network round-trip</li>
+          <li><strong>Offline</strong> — works after the model is cached</li>
+          <li><strong>Cost</strong> — no cloud GPU bills</li>
+        </ul>
+      </div>
+
+      <div class="content-block">
+        <h2>From keypoints to game controls</h2>
+        <p>
+          Raw coordinates are normalised by torso height so different body sizes and camera distances feel the same.
+          Simple thresholds turn movement into actions:
+        </p>
+        <ul>
+          <li>Hip X → left / right lane</li>
+          <li>Shoulder height or ankle velocity → jump</li>
+          <li>Head Y or hip drop → crouch / duck</li>
+          <li>Wrist height relative to shoulder → arm actions</li>
+        </ul>
+        <p>Smoothing and hysteresis keep controls stable and prevent flicker.</p>
+      </div>
+
+      <div class="content-block">
+        <h2>Coming next</h2>
+        <ul>
+          <li>Multi-person tracking (up to 4 players)</li>
+          <li>Gesture library & calibration UI</li>
+          <li>Native iOS / Android models for higher FPS</li>
+          <li>Optional WebSocket layer for multiplayer score sync</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center; margin-top:32px">
+        <a href="play.html" class="btn btn-primary">Try the live demo</a>
+        <a href="dev.html" class="btn btn-ghost" style="margin-left:10px">Developer docs</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2026 MotionPlay</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

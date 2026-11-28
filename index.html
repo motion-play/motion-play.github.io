@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MotionPlay — Move. Play. Anywhere.</title>
+  <meta name="description" content="Your body is the controller. Motion-powered games that run on your phone or in the browser. Private, fast, no extra hardware." />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===== NAV ===== -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark"></span>
+        <span>Motion<span class="accent">Play</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#how">How it works</a>
+        <a href="#games">Games</a>
+        <a href="ai.html">AI</a>
+        <a href="dev.html">Dev</a>
+        <a href="#download" class="btn btn-sm btn-primary">Get the App</a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="badge">Mobile-first · On-device AI</div>
+        <h1>Your body is<br>the controller.</h1>
+        <p class="hero-sub">
+          Jump, duck, swing and dance. MotionPlay turns your phone camera into a real-time game controller — no extra hardware, no cloud, fully private.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#download" class="btn btn-primary btn-lg">
+            Download App
+          </a>
+          <a href="play.html" class="btn btn-ghost btn-lg">
+            Play in Browser
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span>iOS & Android</span>
+          <span class="dot"></span>
+          <span>Web App</span>
+          <span class="dot"></span>
+          <span>100% on-device</span>
+        </div>
+      </div>
+
+      <!-- Phone mock -->
+      <div class="phone-mock">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-ui">
+              <div class="phone-status">9:41</div>
+              <div class="phone-game">
+                <div class="skeleton-preview">
+                  <div class="joint j1"></div>
+                  <div class="joint j2"></div>
+                  <div class="joint j3"></div>
+                  <div class="joint j4"></div>
+                  <div class="joint j5"></div>
+                </div>
+                <div class="phone-score">Score 1280</div>
+              </div>
+              <div class="phone-hint">Move to play</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="how" class="section how">
+    <div class="container">
+      <div class="section-header">
+        <h2>How it works</h2>
+        <p>Three steps. No controllers. No setup headache.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon">1</div>
+          <h3>Open the app</h3>
+          <p>Download for iOS/Android or jump straight into the web version.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">2</div>
+          <h3>Allow camera</h3>
+          <p>Pose detection runs entirely on your device. Nothing is uploaded.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">3</div>
+          <h3>Move & play</h3>
+          <p>Jump, lean, wave or crouch. Your body becomes the controller instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section features">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile first</h3>
+          <p>Built for phones. Portrait play, one-handed friendly, works in living rooms or bedrooms.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🧠</div>
+          <h3>On-device AI</h3>
+          <p>MoveNet runs locally with WebGL / native acceleration. Low latency, high privacy.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔒</div>
+          <h3>Private by design</h3>
+          <p>Video never leaves your phone. No accounts required to play the free games.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🌐</div>
+          <h3>Web + Native</h3>
+          <p>Play instantly in the browser or install the app for the best performance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAMES PREVIEW ===== -->
+  <section id="games" class="section games">
+    <div class="container">
+      <div class="section-header">
+        <h2>Games that make you move</h2>
+        <p>Start with these. More coming every month.</p>
+      </div>
+
+      <div class="games-grid">
+        <article class="game-card">
+          <div class="game-art g1">🏃</div>
+          <div class="game-body">
+            <h3>Dodge Master</h3>
+            <p>Jump & duck to survive. Full body.</p>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="game-art g2">✋</div>
+          <div class="game-body">
+            <h3>Air Drums</h3>
+            <p>Hit the beat with your hands.</p>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="game-art g3">🏓</div>
+          <div class="game-body">
+            <h3>Body Pong</h3>
+            <p>Control the paddle with your hips.</p>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="game-art g4">🎯</div>
+          <div class="game-body">
+            <h3>Pose Match</h3>
+            <p>Copy the pose before time runs out.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="center-cta">
+        <a href="play.html" class="btn btn-ghost">Play Web Games →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DOWNLOAD ===== -->
+  <section id="download" class="section download">
+    <div class="container">
+      <div class="download-card">
+        <h2>Get MotionPlay</h2>
+        <p>Native apps coming soon. Web version is live right now.</p>
+
+        <div class="store-buttons">
+          <a href="#" class="store-btn disabled" aria-label="App Store (coming soon)">
+            <div class="store-icon"></div>
+            <div>
+              <small>Coming soon</small>
+              <strong>App Store</strong>
+            </div>
+          </a>
+          <a href="#" class="store-btn disabled" aria-label="Google Play (coming soon)">
+            <div class="store-icon">▶</div>
+            <div>
+              <small>Coming soon</small>
+              <strong>Google Play</strong>
+            </div>
+          </a>
+        </div>
+
+        <div class="or-divider"><span>or</span></div>
+
+        <a href="play.html" class="btn btn-primary btn-lg">
+          Play Free in Browser
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="logo-mark small"></span>
+          <span>MotionPlay</span>
+        </div>
+        <div class="footer-links">
+          <a href="ai.html">AI</a>
+          <a href="dev.html">Developers</a>
+          <a href="play.html">Web Games</a>
+          <a href="#download">Download</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 MotionPlay · Built with TensorFlow.js MoveNet</p>
+        <p class="tiny">Independent project. Not affiliated with Nex Playground.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
