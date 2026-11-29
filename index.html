@@ -307,6 +307,7 @@
       </div>
     </div>
   </section>
+  
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -526,7 +527,111 @@
       </div>
     </div>
   </footer>
-
+  <script>
+    // ===== EDIT YOUR GAMES HERE =====
+    const games = [
+      {
+        title: "Neon Drift",
+        description: "High-speed racing with motion controls. Feel every turn.",
+        image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&h=400&fit=crop",
+        tag: "Racing",
+        link: "#"
+      },
+      {
+        title: "Gravity Arena",
+        description: "Battle in zero-g arenas using real body movement.",
+        image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600&h=400&fit=crop",
+        tag: "Action",
+        link: "#"
+      },
+      {
+        title: "Rhythm Pulse",
+        description: "Dance and move to the beat in this immersive rhythm game.",
+        image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&h=400&fit=crop",
+        tag: "Rhythm",
+        link: "#"
+      },
+      {
+        title: "Shadow Strike",
+        description: "Stealth combat powered by precise motion tracking.",
+        image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&h=400&fit=crop",
+        tag: "Adventure",
+        link: "#"
+      },
+      {
+        title: "Cosmic Flow",
+        description: "Explore vast galaxies by moving through space yourself.",
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=400&fit=crop",
+        tag: "Exploration",
+        link: "#"
+      },
+      {
+        title: "Pulse Runners",
+        description: "Parkour meets motion control in endless urban landscapes.",
+        image: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=600&h=400&fit=crop",
+        tag: "Parkour",
+        link: "#"
+      }
+    ];
+  
+    // Render cards
+    const track = document.getElementById('gamesTrack');
+    const dotsContainer = document.getElementById('carouselDots');
+  
+    games.forEach((game, index) => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <img src="${game.image}" alt="${game.title}" class="game-image" loading="lazy">
+        <div class="game-info">
+          <h3>${game.title}</h3>
+          <p>${game.description}</p>
+          <div class="game-meta">
+            <span class="game-tag">${game.tag}</span>
+            <button class="play-btn" onclick="window.location='${game.link}'">Play</button>
+          </div>
+        </div>
+      `;
+      track.appendChild(card);
+  
+      // Create dots
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (index === 0 ? ' active' : '');
+      dot.addEventListener('click', () => scrollToIndex(index));
+      dotsContainer.appendChild(dot);
+    });
+  
+    // Navigation
+    const prevBtn = document.querySelector('.carousel-btn.prev');
+    const nextBtn = document.querySelector('.carousel-btn.next');
+    const cards = document.querySelectorAll('.game-card');
+    const dots = document.querySelectorAll('.dot');
+  
+    let currentIndex = 0;
+  
+    function updateDots() {
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+    }
+  
+    function scrollToIndex(index) {
+      currentIndex = Math.max(0, Math.min(index, games.length - 1));
+      const cardWidth = cards[0].offsetWidth + 24; // include gap
+      track.scrollTo({ left: currentIndex * cardWidth, behavior: 'smooth' });
+      updateDots();
+    }
+  
+    prevBtn.addEventListener('click', () => scrollToIndex(currentIndex - 1));
+    nextBtn.addEventListener('click', () => scrollToIndex(currentIndex + 1));
+  
+    // Update active dot on scroll
+    track.addEventListener('scroll', () => {
+      const cardWidth = cards[0].offsetWidth + 24;
+      currentIndex = Math.round(track.scrollLeft / cardWidth);
+      updateDots();
+    });
+  </script>
   <script src="main.js"></script>
 </body>
 </html>
