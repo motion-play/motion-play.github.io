@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>MediaPipe MP4 to 3D Pose JSON</title>
-  <link href="https://unpkg.com" rel="stylesheet">
+  <link href="https://unpkg.com/material-components-web@latest/dist/material-components-web.min.css" rel="stylesheet">
   <style>
     body {
       font-family: roboto, sans-serif;
@@ -38,7 +38,7 @@
   </section>
 
   <script type="module">
-    import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://jsdelivr.net";
+    import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
 
     const appSection = document.getElementById("app");
     const statusText = document.getElementById("status");
@@ -54,19 +54,33 @@
     let lastVideoTime = -1;
 
     async function initPoseLandmarker() {
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://jsdelivr.net"
-      );
-      poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: "./pose_landmarker_full.task",
-          delegate: "GPU"
-        },
-        runningMode: "VIDEO",
-        numPoses: 1
-      });
-      statusText.textContent = "Model ready. Select an MP4 file to begin.";
-      appSection.classList.remove("invisible");
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
+        );
+        const baseOptions = {
+          modelAssetPath: "./assets/pose_landmarker_full.task"
+        };
+        try {
+          poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: { ...baseOptions, delegate: "GPU" },
+            runningMode: "VIDEO",
+            numPoses: 1
+          });
+        } catch (gpuError) {
+          console.warn("GPU delegate failed, falling back to CPU", gpuError);
+          poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+            baseOptions: { ...baseOptions, delegate: "CPU" },
+            runningMode: "VIDEO",
+            numPoses: 1
+          });
+        }
+        statusText.textContent = "Model ready. Select an MP4 file to begin.";
+        appSection.classList.remove("invisible");
+      } catch (error) {
+        console.error(error);
+        statusText.textContent = "Could not load the pose model: " + error.message;
+      }
     }
     initPoseLandmarker();
 
