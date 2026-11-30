@@ -85,7 +85,7 @@
     }
     initPoseLandmarker();
 
-    videoUpload.addEventListener("change", (event) => {
+    videoUpload.addEventListener("change", async (event) => {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -94,77 +94,190 @@
       video.onloadedmetadata = () => {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
-        processAllFrames();
       };
+      const buffer = await file.arrayBuffer();
+      processAllFrames(buffer);
     });
 
     const drawingUtils = new DrawingUtils(ctx);
 
-    function seekTo(time) {
-      return new Promise((resolve) => {
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          video.removeEventListener("seeked", onSeeked);
-          resolve();
-        };
-        const onSeeked = () => {
-          video.removeEventListener("seeked", onSeeked);
-          if (video.requestVideoFrameCallback) {
-            const timer = setTimeout(finish, 200);
-            video.requestVideoFrameCallback(() => {
-              clearTimeout(timer);
-              finish();
-            });
-          } else {
-            requestAnimationFrame(finish);
-          }
-        };
-        if (Math.abs(video.currentTime - time) < 0.0005 && video.readyState >= 2) {
-          finish();
-          return;
+    function readBoxes(view, start, end) {
+      const found = [];
+      let offset = start;
+      while (offset + 8 <= end) {
+        let size = view.getUint32(offset);
+        const type = String.fromCharCode(
+          view.getUint8(offset + 4),
+          view.getUint8(offset + 5),
+          view.getUint8(offset + 6),
+          view.getUint8(offset + 7)
+        );
+        let header = 8;
+        if (size === 1) {
+          size = Number(view.getBigUint64(offset + 8));
+          header = 16;
+        } else if (size === 0) {
+          size = end - offset;
         }
-        video.addEventListener("seeked", onSeeked);
-        video.currentTime = time;
-      });
+        if (size < header || offset + size > end) break;
+        found.push({ type, start: offset, header, end: offset + size });
+        offset += size;
+      }
+      return found;
     }
 
-    async function estimateFps() {
-      if (!video.requestVideoFrameCallback || !Number.isFinite(video.duration) || video.duration <= 0) {
-        return 30;
-      }
-      video.muted = true;
-      try {
-        await video.play();
-      } catch (error) {
-        console.warn("Could not play the video to measure fps", error);
-        return 30;
-      }
-      const times = [];
-      await new Promise((resolve) => {
-        const timer = setTimeout(resolve, 2000);
-        const sample = (_now, metadata) => {
-          times.push(metadata.mediaTime);
-          if (times.length >= 12 || video.ended) {
-            clearTimeout(timer);
-            resolve();
-          } else {
-            video.requestVideoFrameCallback(sample);
+    function findBoxes(view, start, end, type) {
+      return readBoxes(view, start, end).filter((box) => box.type === type);
+    }
+
+    function findChild(view, box, type) {
+      return findBoxes(view, box.start + box.header, box.end, type)[0];
+    }
+
+    function parseVideoTrack(buffer) {
+      const view = new DataView(buffer);
+      const moov = findBoxes(view, 0, buffer.byteLength, "moov")[0];
+      if (!moov) throw new Error("This MP4 has no movie header.");
+
+      for (const trak of findBoxes(view, moov.start + moov.header, moov.end, "trak")) {
+        const mdia = findChild(view, trak, "mdia");
+        const hdlr = mdia && findChild(view, mdia, "hdlr");
+        if (!hdlr) continue;
+        const handler = String.fromCharCode(
+          view.getUint8(hdlr.start + hdlr.header + 8),
+          view.getUint8(hdlr.start + hdlr.header + 9),
+          view.getUint8(hdlr.start + hdlr.header + 10),
+          view.getUint8(hdlr.start + hdlr.header + 11)
+        );
+        if (handler !== "vide") continue;
+
+        const mdhd = findChild(view, mdia, "mdhd");
+        const version = view.getUint8(mdhd.start + mdhd.header);
+        const timescaleOffset = mdhd.start + mdhd.header + (version === 1 ? 20 : 12);
+        const timescale = view.getUint32(timescaleOffset);
+
+        const minf = findChild(view, mdia, "minf");
+        const stbl = findChild(view, minf, "stbl");
+        const sampleTable = findChild(view, stbl, "stsd");
+        if (!sampleTable) throw new Error("This MP4 has no video sample description.");
+
+        const entries = readBoxes(view, sampleTable.start + sampleTable.header + 8, sampleTable.end);
+        const visual = entries.find((box) => box.type === "avc1" || box.type === "avc3");
+        if (!visual) throw new Error("Only H.264 MP4 files can be exported frame by frame.");
+        const avcC = findBoxes(view, visual.start + 86, visual.end, "avcC")[0];
+        if (!avcC) throw new Error("This H.264 file is missing its decoder configuration.");
+
+        const description = new Uint8Array(buffer, avcC.start + avcC.header, avcC.end - (avcC.start + avcC.header));
+        const codec = "avc1." + Array.from(description.subarray(1, 4))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
+
+        const stts = findChild(view, stbl, "stts");
+        const sttsCount = view.getUint32(stts.start + stts.header + 4);
+        const decodeDurations = [];
+        let sttsOffset = stts.start + stts.header + 8;
+        for (let i = 0; i < sttsCount; i++) {
+          const count = view.getUint32(sttsOffset);
+          const delta = view.getUint32(sttsOffset + 4);
+          for (let n = 0; n < count; n++) decodeDurations.push(delta);
+          sttsOffset += 8;
+        }
+
+        const ctts = findChild(view, stbl, "ctts");
+        const compositionOffsets = new Array(decodeDurations.length).fill(0);
+        if (ctts) {
+          const cttsVersion = view.getUint8(ctts.start + ctts.header);
+          const cttsCount = view.getUint32(ctts.start + ctts.header + 4);
+          let cttsOffset = ctts.start + ctts.header + 8;
+          let sampleIndex = 0;
+          for (let i = 0; i < cttsCount; i++) {
+            const count = view.getUint32(cttsOffset);
+            const rawOffset = view.getUint32(cttsOffset + 4);
+            const offset = cttsVersion === 1 && rawOffset > 0x7fffffff ? rawOffset - 0x100000000 : rawOffset;
+            for (let n = 0; n < count && sampleIndex < compositionOffsets.length; n++) {
+              compositionOffsets[sampleIndex++] = offset;
+            }
+            cttsOffset += 8;
           }
-        };
-        video.requestVideoFrameCallback(sample);
-      });
-      video.pause();
-      const deltas = [];
-      for (let i = 1; i < times.length; i++) {
-        const delta = times[i] - times[i - 1];
-        if (delta > 0.001 && delta < 0.2) deltas.push(delta);
+        }
+
+        const stsz = findChild(view, stbl, "stsz");
+        const constantSize = view.getUint32(stsz.start + stsz.header + 4);
+        const sampleCount = view.getUint32(stsz.start + stsz.header + 8);
+        const sizes = [];
+        if (constantSize !== 0) {
+          for (let i = 0; i < sampleCount; i++) sizes.push(constantSize);
+        } else {
+          let sizeOffset = stsz.start + stsz.header + 12;
+          for (let i = 0; i < sampleCount; i++) {
+            sizes.push(view.getUint32(sizeOffset));
+            sizeOffset += 4;
+          }
+        }
+
+        const stsc = findChild(view, stbl, "stsc");
+        const stscCount = view.getUint32(stsc.start + stsc.header + 4);
+        const chunkSamples = [];
+        let stscOffset = stsc.start + stsc.header + 8;
+        for (let i = 0; i < stscCount; i++) {
+          chunkSamples.push({
+            firstChunk: view.getUint32(stscOffset),
+            samplesPerChunk: view.getUint32(stscOffset + 4)
+          });
+          stscOffset += 12;
+        }
+
+        const chunkBox = findChild(view, stbl, "stco") || findChild(view, stbl, "co64");
+        const chunkCount = view.getUint32(chunkBox.start + chunkBox.header + 4);
+        const chunkOffsets = [];
+        let chunkOffset = chunkBox.start + chunkBox.header + 8;
+        for (let i = 0; i < chunkCount; i++) {
+          chunkOffsets.push(chunkBox.type === "co64"
+            ? Number(view.getBigUint64(chunkOffset))
+            : view.getUint32(chunkOffset));
+          chunkOffset += chunkBox.type === "co64" ? 8 : 4;
+        }
+
+        const stss = findChild(view, stbl, "stss");
+        const syncSamples = new Set();
+        if (stss) {
+          const syncCount = view.getUint32(stss.start + stss.header + 4);
+          let syncOffset = stss.start + stss.header + 8;
+          for (let i = 0; i < syncCount; i++) {
+            syncSamples.add(view.getUint32(syncOffset));
+            syncOffset += 4;
+          }
+        }
+
+        const samples = [];
+        let decodeTime = 0;
+        let sampleIndex = 0;
+        let stscIndex = 0;
+        for (let chunkIndex = 0; chunkIndex < chunkOffsets.length; chunkIndex++) {
+          while (stscIndex + 1 < chunkSamples.length && chunkSamples[stscIndex + 1].firstChunk <= chunkIndex + 1) {
+            stscIndex += 1;
+          }
+          let fileOffset = chunkOffsets[chunkIndex];
+          const perChunk = chunkSamples[stscIndex].samplesPerChunk;
+          for (let n = 0; n < perChunk && sampleIndex < sizes.length; n++) {
+            const duration = decodeDurations[sampleIndex] || 0;
+            const pts = decodeTime + (compositionOffsets[sampleIndex] || 0);
+            samples.push({
+              offset: fileOffset,
+              size: sizes[sampleIndex],
+              ptsUs: Math.round(pts * 1000000 / timescale),
+              key: syncSamples.size === 0 || syncSamples.has(sampleIndex + 1)
+            });
+            fileOffset += sizes[sampleIndex];
+            decodeTime += duration;
+            sampleIndex += 1;
+          }
+        }
+
+        return { codec, description, samples };
       }
-      if (!deltas.length) return 30;
-      deltas.sort((a, b) => a - b);
-      const median = deltas[Math.floor(deltas.length / 2)];
-      return Math.min(120, Math.max(1, Math.round(1 / median)));
+
+      throw new Error("This MP4 has no video track.");
     }
 
     function toPoints(landmarks) {
@@ -177,62 +290,146 @@
       }));
     }
 
-    async function processAllFrames() {
+    async function processAllFrames(buffer) {
       const generation = ++processingGeneration;
       recordedFrames = [];
       exportBtn.disabled = true;
       exportLabel.textContent = "Export 3D JSON (0 frames)";
       video.pause();
+      video.controls = false;
 
       try {
         while (!poseLandmarker) {
           if (generation !== processingGeneration) return;
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
-
-        statusText.textContent = "Reading the video frame rate...";
-        const fps = await estimateFps();
-        if (generation !== processingGeneration) return;
-
-        const duration = video.duration;
-        if (!Number.isFinite(duration) || duration <= 0) {
-          statusText.textContent = "This video has no duration, so its frames cannot be exported.";
-          return;
+        if (typeof VideoDecoder === "undefined") {
+          throw new Error("This browser cannot decode every video frame.");
         }
 
-        const frameCount = Math.max(1, Math.floor((duration - 0.001) * fps) + 1);
-        video.controls = false;
+        statusText.textContent = "Reading every video frame...";
+        const track = parseVideoTrack(buffer);
+        const samples = track.samples;
+        const queue = [];
+        let wake;
+        let decoderError;
 
-        for (let i = 0; i < frameCount; i++) {
-          if (generation !== processingGeneration) return;
-          const time = Math.min(i / fps, Math.max(0, duration - 0.001));
-          await seekTo(time);
-          if (generation !== processingGeneration) return;
+        const decoder = new VideoDecoder({
+          output(frame) {
+            queue.push(frame);
+            if (wake) {
+              const resolve = wake;
+              wake = null;
+              resolve();
+            }
+          },
+          error(error) {
+            decoderError = error;
+            if (wake) {
+              const resolve = wake;
+              wake = null;
+              resolve();
+            }
+          }
+        });
+        decoder.configure({
+          codec: track.codec,
+          description: track.description.slice()
+        });
+
+        let submitted = 0;
+        const submitMore = () => {
+          while (submitted < samples.length && decoder.decodeQueueSize < 4) {
+            const sample = samples[submitted];
+            decoder.decode(new EncodedVideoChunk({
+              type: sample.key ? "key" : "delta",
+              timestamp: sample.ptsUs,
+              data: new Uint8Array(buffer, sample.offset, sample.size)
+            }));
+            submitted += 1;
+          }
+        };
+
+        const waitForFrame = () => {
+          if (queue.length || decoderError) return Promise.resolve();
+          return new Promise((resolve) => {
+            wake = resolve;
+          });
+        };
+
+        submitMore();
+        let flushPromise = null;
+        let flushed = false;
+        let decoded = 0;
+
+        while (decoded < samples.length) {
+          if (generation !== processingGeneration) {
+            decoder.close();
+            queue.forEach((frame) => frame.close());
+            return;
+          }
+          if (!queue.length) {
+            submitMore();
+            if (submitted === samples.length && !flushPromise) {
+              flushPromise = decoder.flush().then(() => {
+                flushed = true;
+              });
+            }
+            const pending = [waitForFrame()];
+            if (flushPromise) pending.push(flushPromise);
+            await Promise.race(pending);
+          }
+          if (decoderError) throw decoderError;
+          if (!queue.length) {
+            if (flushed) break;
+            continue;
+          }
+
+          const frame = queue.shift();
+          if (canvas.width !== frame.displayWidth || canvas.height !== frame.displayHeight) {
+            canvas.width = frame.displayWidth;
+            canvas.height = frame.displayHeight;
+          }
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(frame, 0, 0);
 
           detectTimestampMs += 1;
-          const result = poseLandmarker.detectForVideo(video, detectTimestampMs);
+          const result = poseLandmarker.detectForVideo(canvas, detectTimestampMs);
           const landmarks = result.landmarks?.[0];
           const worldLandmarks = result.worldLandmarks?.[0];
-
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
           if (landmarks) {
             drawingUtils.drawLandmarks(landmarks, { radius: 4 });
             drawingUtils.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS);
           }
 
           recordedFrames.push({
-            frame: i,
-            timestampSec: Number(time.toFixed(4)),
+            frame: decoded,
+            timestampSec: Number((frame.timestamp / 1000000).toFixed(4)),
             keypoints3D: toPoints(worldLandmarks)
           });
-
-          exportLabel.textContent = `Processing ${i + 1} / ${frameCount}`;
-          statusText.textContent = `Reading frame ${i + 1} of ${frameCount} (${fps} fps).`;
+          frame.close();
+          decoded += 1;
+          exportLabel.textContent = `Processing ${decoded} / ${samples.length}`;
+          statusText.textContent = `Reading frame ${decoded} of ${samples.length}.`;
+          submitMore();
+          await new Promise((resolve) => setTimeout(resolve, 0));
         }
 
-        exportBtn.disabled = false;
+        if (flushPromise) await flushPromise;
+        decoder.close();
+        queue.forEach((frame) => frame.close());
+        if (decoded !== samples.length) {
+          throw new Error(`Decoded ${decoded} of ${samples.length} frames.`);
+        }
+
+        recordedFrames.sort((a, b) => a.timestampSec - b.timestampSec);
+        recordedFrames.forEach((frame, index) => {
+          frame.frame = index;
+        });
+
+        exportBtn.disabled = recordedFrames.length === 0;
         exportLabel.textContent = `Export 3D JSON (${recordedFrames.length} frames)`;
-        statusText.textContent = `Ready. ${recordedFrames.length} frames captured at ${fps} fps.`;
+        statusText.textContent = `Ready. All ${recordedFrames.length} frames captured.`;
       } catch (error) {
         console.error(error);
         statusText.textContent = "Could not read every frame: " + error.message;
