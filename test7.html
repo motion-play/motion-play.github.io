@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLB + BVH</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0b0d12; overflow: hidden; font-family: system-ui, sans-serif; }
+    canvas { display: block; }
+    #info {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      color: #aeb8ca;
+      font-size: 14px;
+      background: rgba(0,0,0,0.55);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <div id="info">Loading…</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { BVHLoader } from 'three/addons/loaders/BVHLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+    // ============ SCENE ============
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0d12);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 3.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1, 0);
+    controls.update();
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const key = new THREE.DirectionalLight(0xffffff, 1.4);
+    key.position.set(3, 5, 4);
+    scene.add(key);
+
+    // Ground
+    const grid = new THREE.GridHelper(8, 16, 0x333333, 0x222222);
+    scene.add(grid);
+
+    let mixer = null;
+    const clock = new THREE.Clock();
+    const info = document.getElementById('info');
+
+    // ============ LOAD BOTH FILES ============
+    const gltfLoader = new GLTFLoader();
+    const bvhLoader = new BVHLoader();
+
+    // Change these two paths
+    const CHARACTER_URL = './Robot.glb';   // ← your GLB
+    const BVH_URL       = './123.bvh';    // ← your BVH
+
+    Promise.all([
+      gltfLoader.loadAsync(CHARACTER_URL),
+      bvhLoader.loadAsync(BVH_URL)
+    ]).then(([gltf, bvh]) => {
+
+      const model = gltf.scene;
+      scene.add(model);
+
+      // Optional: center & scale the character
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.sub(center);          // center it
+      model.position.y = -box.min.y;       // put feet on ground
+
+      // Create mixer on the character
+      mixer = new THREE.AnimationMixer(model);
+
+      // Try to apply the BVH clip directly
+      // This works best when bone names match (Mixamo ↔ Mixamo etc.)
+      const action = mixer.clipAction(bvh.clip);
+      action.play();
+
+      info.textContent = `Character + BVH loaded • ${bvh.clip.duration.toFixed(2)}s`;
+
+      // Debug: show bone names of both
+      console.log('=== Character bones ===');
+      model.traverse(c => {
+        if (c.isBone) console.log(c.name);
+      });
+
+      console.log('=== BVH tracks ===');
+      bvh.clip.tracks.forEach(t => console.log(t.name));
+
+    }).catch(err => {
+      console.error(err);
+      info.textContent = 'Failed to load files – check console';
+    });
+
+    // ============ RESIZE + ANIMATE ============
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      if (mixer) mixer.update(delta);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
