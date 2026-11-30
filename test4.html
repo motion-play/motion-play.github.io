@@ -51,7 +51,8 @@
 
     let poseLandmarker;
     let recordedFrames = [];
-    let lastVideoTime = -1;
+    let detectTimestampMs = 0;
+    let processingGeneration = 0;
 
     async function initPoseLandmarker() {
       try {
@@ -88,54 +89,156 @@
       const file = event.target.files[0];
       if (!file) return;
 
-      recordedFrames = [];
-      lastVideoTime = -1;
-      updateExportButton();
-
       const fileURL = URL.createObjectURL(file);
       video.src = fileURL;
       video.onloadedmetadata = () => {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
-        statusText.textContent = "Press Play on the video to record 3D coordinates.";
+        processAllFrames();
       };
-    });
-
-    video.addEventListener("play", () => {
-      requestAnimationFrame(processVideoFrame);
     });
 
     const drawingUtils = new DrawingUtils(ctx);
 
-    function processVideoFrame() {
-      if (video.paused || video.ended) return;
-
-      if (video.currentTime !== lastVideoTime) {
-        lastVideoTime = video.currentTime;
-        const startTimeMs = performance.now();
-        const result = poseLandmarker.detectForVideo(video, startTimeMs);
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (result.landmarks && result.landmarks.length > 0) {
-          drawingUtils.drawLandmarks(result.landmarks[0], { radius: 4 });
-          drawingUtils.drawConnectors(result.landmarks[0], PoseLandmarker.POSE_CONNECTIONS);
-
-          recordedFrames.push({
-            timestampSec: Number(video.currentTime.toFixed(4)),
-            keypoints3D: result.worldLandmarks[0]
-          });
-
-          updateExportButton();
+    function seekTo(time) {
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          video.removeEventListener("seeked", onSeeked);
+          resolve();
+        };
+        const onSeeked = () => {
+          video.removeEventListener("seeked", onSeeked);
+          if (video.requestVideoFrameCallback) {
+            const timer = setTimeout(finish, 200);
+            video.requestVideoFrameCallback(() => {
+              clearTimeout(timer);
+              finish();
+            });
+          } else {
+            requestAnimationFrame(finish);
+          }
+        };
+        if (Math.abs(video.currentTime - time) < 0.0005 && video.readyState >= 2) {
+          finish();
+          return;
         }
-      }
-
-      requestAnimationFrame(processVideoFrame);
+        video.addEventListener("seeked", onSeeked);
+        video.currentTime = time;
+      });
     }
 
-    function updateExportButton() {
-      exportBtn.disabled = recordedFrames.length === 0;
-      exportLabel.textContent = `Export 3D JSON (${recordedFrames.length} frames)`;
+    async function estimateFps() {
+      if (!video.requestVideoFrameCallback || !Number.isFinite(video.duration) || video.duration <= 0) {
+        return 30;
+      }
+      video.muted = true;
+      try {
+        await video.play();
+      } catch (error) {
+        console.warn("Could not play the video to measure fps", error);
+        return 30;
+      }
+      const times = [];
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 2000);
+        const sample = (_now, metadata) => {
+          times.push(metadata.mediaTime);
+          if (times.length >= 12 || video.ended) {
+            clearTimeout(timer);
+            resolve();
+          } else {
+            video.requestVideoFrameCallback(sample);
+          }
+        };
+        video.requestVideoFrameCallback(sample);
+      });
+      video.pause();
+      const deltas = [];
+      for (let i = 1; i < times.length; i++) {
+        const delta = times[i] - times[i - 1];
+        if (delta > 0.001 && delta < 0.2) deltas.push(delta);
+      }
+      if (!deltas.length) return 30;
+      deltas.sort((a, b) => a - b);
+      const median = deltas[Math.floor(deltas.length / 2)];
+      return Math.min(120, Math.max(1, Math.round(1 / median)));
+    }
+
+    function toPoints(landmarks) {
+      if (!landmarks) return null;
+      return landmarks.map((point) => ({
+        x: point.x,
+        y: point.y,
+        z: point.z,
+        visibility: point.visibility ?? null
+      }));
+    }
+
+    async function processAllFrames() {
+      const generation = ++processingGeneration;
+      recordedFrames = [];
+      exportBtn.disabled = true;
+      exportLabel.textContent = "Export 3D JSON (0 frames)";
+      video.pause();
+
+      try {
+        while (!poseLandmarker) {
+          if (generation !== processingGeneration) return;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+
+        statusText.textContent = "Reading the video frame rate...";
+        const fps = await estimateFps();
+        if (generation !== processingGeneration) return;
+
+        const duration = video.duration;
+        if (!Number.isFinite(duration) || duration <= 0) {
+          statusText.textContent = "This video has no duration, so its frames cannot be exported.";
+          return;
+        }
+
+        const frameCount = Math.max(1, Math.floor((duration - 0.001) * fps) + 1);
+        video.controls = false;
+
+        for (let i = 0; i < frameCount; i++) {
+          if (generation !== processingGeneration) return;
+          const time = Math.min(i / fps, Math.max(0, duration - 0.001));
+          await seekTo(time);
+          if (generation !== processingGeneration) return;
+
+          detectTimestampMs += 1;
+          const result = poseLandmarker.detectForVideo(video, detectTimestampMs);
+          const landmarks = result.landmarks?.[0];
+          const worldLandmarks = result.worldLandmarks?.[0];
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (landmarks) {
+            drawingUtils.drawLandmarks(landmarks, { radius: 4 });
+            drawingUtils.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS);
+          }
+
+          recordedFrames.push({
+            frame: i,
+            timestampSec: Number(time.toFixed(4)),
+            keypoints3D: toPoints(worldLandmarks)
+          });
+
+          exportLabel.textContent = `Processing ${i + 1} / ${frameCount}`;
+          statusText.textContent = `Reading frame ${i + 1} of ${frameCount} (${fps} fps).`;
+        }
+
+        exportBtn.disabled = false;
+        exportLabel.textContent = `Export 3D JSON (${recordedFrames.length} frames)`;
+        statusText.textContent = `Ready. ${recordedFrames.length} frames captured at ${fps} fps.`;
+      } catch (error) {
+        console.error(error);
+        statusText.textContent = "Could not read every frame: " + error.message;
+      } finally {
+        if (generation === processingGeneration) video.controls = true;
+      }
     }
 
     exportBtn.addEventListener("click", () => {
