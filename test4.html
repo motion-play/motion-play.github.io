@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediaPipe MP4 to 3D Pose JSON</title>
+  <link href="https://unpkg.com" rel="stylesheet">
+  <style>
+    body {
+      font-family: roboto, sans-serif;
+      margin: 2em;
+      color: #3d3d3d;
+      --mdc-theme-primary: #007f8b;
+    }
+    h1 { color: #007f8b; }
+    .controls { margin-bottom: 1.5em; display: flex; gap: 12px; align-items: center; }
+    .video-container { position: relative; display: inline-block; }
+    video, canvas { max-width: 100%; height: auto; display: block; }
+    canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .invisible { opacity: 0.3; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <h1>MP4 to 3D Pose Coordinates</h1>
+  <p id="status">Loading MediaPipe PoseLandmarker model...</p>
+
+  <section id="app" class="invisible">
+    <div class="controls">
+      <input type="file" id="videoUpload" accept="video/mp4,video/*" />
+      <button id="exportBtn" class="mdc-button mdc-button--raised" disabled>
+        <span class="mdc-button__label">Export 3D JSON (0 frames)</span>
+      </button>
+    </div>
+
+    <div class="video-container">
+      <video id="videoPlayer" controls playsinline></video>
+      <canvas id="output_canvas"></canvas>
+    </div>
+  </section>
+
+  <script type="module">
+    import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://jsdelivr.net";
+
+    const appSection = document.getElementById("app");
+    const statusText = document.getElementById("status");
+    const videoUpload = document.getElementById("videoUpload");
+    const video = document.getElementById("videoPlayer");
+    const canvas = document.getElementById("output_canvas");
+    const ctx = canvas.getContext("2d");
+    const exportBtn = document.getElementById("exportBtn");
+    const exportLabel = exportBtn.querySelector(".mdc-button__label");
+
+    let poseLandmarker;
+    let recordedFrames = [];
+    let lastVideoTime = -1;
+
+    async function initPoseLandmarker() {
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://jsdelivr.net"
+      );
+      poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "./pose_landmarker_full.task",
+          delegate: "GPU"
+        },
+        runningMode: "VIDEO",
+        numPoses: 1
+      });
+      statusText.textContent = "Model ready. Select an MP4 file to begin.";
+      appSection.classList.remove("invisible");
+    }
+    initPoseLandmarker();
+
+    videoUpload.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      recordedFrames = [];
+      lastVideoTime = -1;
+      updateExportButton();
+
+      const fileURL = URL.createObjectURL(file);
+      video.src = fileURL;
+      video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        statusText.textContent = "Press Play on the video to record 3D coordinates.";
+      };
+    });
+
+    video.addEventListener("play", () => {
+      requestAnimationFrame(processVideoFrame);
+    });
+
+    const drawingUtils = new DrawingUtils(ctx);
+
+    function processVideoFrame() {
+      if (video.paused || video.ended) return;
+
+      if (video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const startTimeMs = performance.now();
+        const result = poseLandmarker.detectForVideo(video, startTimeMs);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (result.landmarks && result.landmarks.length > 0) {
+          drawingUtils.drawLandmarks(result.landmarks[0], { radius: 4 });
+          drawingUtils.drawConnectors(result.landmarks[0], PoseLandmarker.POSE_CONNECTIONS);
+
+          recordedFrames.push({
+            timestampSec: Number(video.currentTime.toFixed(4)),
+            keypoints3D: result.worldLandmarks[0]
+          });
+
+          updateExportButton();
+        }
+      }
+
+      requestAnimationFrame(processVideoFrame);
+    }
+
+    function updateExportButton() {
+      exportBtn.disabled = recordedFrames.length === 0;
+      exportLabel.textContent = `Export 3D JSON (${recordedFrames.length} frames)`;
+    }
+
+    exportBtn.addEventListener("click", () => {
+      const dataStr = JSON.stringify(recordedFrames, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pose_3d_coordinates.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
