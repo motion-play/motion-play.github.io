@@ -154,6 +154,7 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     viewer.appendChild(renderer.domElement);
 
+    // Lights
     scene.add(new THREE.AmbientLight(0xffffff, 1.5));
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
@@ -166,33 +167,32 @@
 
     let model = null;
 
-    // ---------- VIDEO TEXTURE ----------
+    // ---------- VIDEO SETUP ----------
     const video = document.createElement('video');
-    video.src = './deep1.mp4';          // ← put your mp4 next to index.html
+    video.src = './deep1.mp4';   // ← change this to your real mp4 filename
     video.crossOrigin = 'anonymous';
     video.loop = true;
-    video.muted = true;                   // required for autoplay
+    video.muted = true;              // required for autoplay
     video.playsInline = true;
     video.autoplay = true;
 
-    // Try to play (browsers often need a user gesture)
+    // Autoplay can be blocked — fallback to first click/tap
     video.play().catch(() => {
-      // Fallback: start on first click anywhere
-      const start = () => {
+      const startVideo = () => {
         video.play();
-        window.removeEventListener('click', start);
-        window.removeEventListener('touchstart', start);
+        window.removeEventListener('click', startVideo);
+        window.removeEventListener('touchstart', startVideo);
       };
-      window.addEventListener('click', start, { once: true });
-      window.addEventListener('touchstart', start, { once: true });
+      window.addEventListener('click', startVideo, { once: true });
+      window.addEventListener('touchstart', startVideo, { once: true });
     });
 
     const videoTexture = new THREE.VideoTexture(video);
     videoTexture.colorSpace = THREE.SRGBColorSpace;
-    videoTexture.flipY = false;           // important for most GLTF models
+    videoTexture.flipY = false;      // important for most GLTF models
     videoTexture.minFilter = THREE.LinearFilter;
     videoTexture.magFilter = THREE.LinearFilter;
-    // ---------- END VIDEO ----------
+    // --------------------------------
 
     function resizeViewer() {
       const width = viewer.clientWidth;
@@ -213,7 +213,7 @@
       (gltf) => {
         model = gltf.scene;
 
-        // Center + scale (your existing logic)
+        // Center + scale
         const bounds = new THREE.Box3().setFromObject(model);
         const center = bounds.getCenter(new THREE.Vector3());
         const size = bounds.getSize(new THREE.Vector3());
@@ -223,26 +223,13 @@
           model.scale.setScalar(2.5 / largestDimension);
         }
 
-        // Apply video to the screen mesh
+        // Apply video only to the screen mesh (Object_67)
         model.traverse((child) => {
-          if (child.isMesh) {
-            // CHANGE THIS NAME to whatever your screen mesh is called
-            if (child.name === 'Screen' || child.name === 'screen' || 
-                child.name.toLowerCase().includes('screen') ||
-                child.name.toLowerCase().includes('display') ||
-                child.name.toLowerCase().includes('lcd')) {
-
-              // Create a new material that uses the video
-              child.material = new THREE.MeshBasicMaterial({
-                map: videoTexture,
-                side: THREE.FrontSide
-              });
-
-              // Optional: make it a bit brighter / emissive-looking
-              // child.material.emissiveMap = videoTexture;
-              // child.material.emissive = new THREE.Color(0xffffff);
-              // child.material.emissiveIntensity = 0.4;
-            }
+          if (child.isMesh && child.name === 'Object_67') {
+            child.material = new THREE.MeshBasicMaterial({
+              map: videoTexture,
+              side: THREE.FrontSide
+            });
           }
         });
 
@@ -253,10 +240,10 @@
       },
       undefined,
       (error) => {
-        console.error('Could not load ./smartphone.glb:', error);
+        console.error('Could not load smartphone.glb:', error);
         const loadingMessage = viewer.querySelector('.glb-loading');
         if (loadingMessage) {
-          loadingMessage.textContent = 'Could not load smartphone.glb — check the file path.';
+          loadingMessage.textContent = 'Could not load smartphone.glb';
         }
       }
     );
@@ -264,7 +251,6 @@
     function animate() {
       requestAnimationFrame(animate);
       if (model) model.rotation.y += 0.008;
-      // VideoTexture updates automatically when the video plays
       renderer.render(scene, camera);
     }
     animate();
