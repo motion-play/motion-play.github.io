@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GSAP 3D Scroll Experience</title>
+
+    <link rel="stylesheet" href="style2.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <!-- ONE SHARED 3D CANVAS -->
+    <canvas id="model-canvas"></canvas>
+
+    <!-- PAGE SECTIONS -->
+    <main class="story">
+
+        <section class="panel hero">
+            <div class="content left">
+                <span>01 / INTRODUCTION</span>
+                <h1>Meet the<br>Future.</h1>
+                <p>A new way to experience 3D animation.</p>
+                <button class="explore">Explore Experience ↓</button>
+            </div>
+        </section>
+
+        <section class="panel section-two">
+            <div class="content right">
+                <span>02 / MOVEMENT</span>
+                <h2>Movement<br>in Motion.</h2>
+                <p>Watch the character move between sections.</p>
+            </div>
+        </section>
+
+        <section class="panel section-three">
+            <div class="content left">
+                <span>03 / INTERACTION</span>
+                <h2>Designed<br>to Move.</h2>
+                <p>Combine 3D models with scroll-driven animation.</p>
+            </div>
+        </section>
+
+        <section class="panel section-four">
+            <div class="content right">
+                <span>04 / EXPERIENCE</span>
+                <h2>Get Closer.</h2>
+                <p>Zoom into the model and explore the details.</p>
+            </div>
+        </section>
+
+        <section class="panel section-five">
+            <div class="content left">
+                <span>05 / THE END</span>
+                <h2>Anything<br>is Possible.</h2>
+                <p>One model. Multiple scenes. Endless possibilities.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+
+    <script type="module" src="./script1.js"></script>
+
+</body>
+</html>

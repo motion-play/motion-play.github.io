@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP Vanilla JS Demo</title>
+    <link rel="stylesheet" href="style1.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+            }
+        }
+        </script>
+</head>
+<body>
+
+    <section class="hero">
+        <h1 class="title">Welcome to GSAP</h1>
+        <p class="subtitle">Powerful animations with vanilla JavaScript.</p>
+        <button class="button">Explore</button>
+    </section>
+
+    <section class="cards">
+        <div class="card">Animation 1</div>
+        <div class="card">Animation 2</div>
+        <div class="card">Animation 3</div>
+    </section>
+
+    <section class="scroll-section">
+        <h2 class="scroll-title">Scroll Animation</h2>
+    </section>
+
+<section class="model-section">
+
+    <div class="model-content">
+        <h2>Meet the Model</h2>
+        <p>Scroll to explore the 3D animation.</p>
+    </div>
+
+    <div class="model-viewer">
+        <canvas id="model-canvas"></canvas>
+        <div class="model-loading">Loading 3D model...</div>
+    </div>
+
+    <div class="model-caption">
+        INTERACTIVE 3D EXPERIENCE
+    </div>
+
+</section>
+
+
+    <!-- GSAP -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+
+    <!-- ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+
+    <script type="module" src="./script.js"></script>
+
+</body>
+</html>

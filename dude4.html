@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotionPlay | Move. Play. Connect.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      font-family: 'Inter', system-ui, sans-serif; 
+      overflow-x: hidden;
+    }
+    
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(90px);
+    }
+
+    .cycling-word {
+      position: relative;
+      height: 1.15em;
+      overflow: hidden;
+    }
+    
+    .cycling-word span {
+      display: block;
+      position: absolute;
+      width: 100%;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      transform: translateY(120%);
+    }
+
+    .teal-wave {
+      background: #00E5C8;
+      clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-white text-gray-900 antialiased">
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/5">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#how" class="text-sm font-medium hover:text-teal-600 transition">How it works</a>
+        <a href="#games" class="text-sm font-medium hover:text-teal-600 transition">Games</a>
+        <a href="#tech" class="text-sm font-medium hover:text-teal-600 transition">Tech</a>
+      </div>
+      
+      <a href="#" class="text-2xl font-black tracking-tighter absolute left-1/2 -translate-x-1/2">
+        motion<span class="text-teal-500">play</span>
+      </a>
+      
+      <div class="flex items-center gap-5 ml-auto">
+        <a href="#tech" class="hidden sm:block text-sm font-medium hover:text-teal-600 transition">AI</a>
+        <a href="#cta" class="bg-black text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-gray-800 transition">
+          Get Started
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="relative h-screen min-h-[720px] flex items-end overflow-hidden">
+    <div class="absolute inset-0">
+      <img 
+        src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=2400&auto=format&fit=crop" 
+        alt="Kids moving and playing" 
+        class="w-full h-full object-cover scale-110 hero-image"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/20"></div>
+    </div>
+
+    <div class="relative z-10 w-full pb-32 px-6 text-center">
+      <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tight max-w-5xl mx-auto">
+        <span class="hero-word">MOVE</span>
+        <span class="hero-word">YOUR</span>
+        <span class="hero-word">BODY.</span><br>
+        <span class="hero-word">PLAY</span>
+        <span class="hero-word">TOGETHER.</span>
+      </h1>
+      
+      <p class="hero-sub mt-6 text-xl md:text-2xl text-white/80 font-medium opacity-0">
+        AI-powered active play that turns any room into a playground
+      </p>
+
+      <div class="hero-cta mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 opacity-0">
+        <a href="#cta" class="inline-flex items-center gap-3 bg-white text-black font-semibold px-8 py-4 rounded-full hover:bg-gray-100 transition shadow-2xl">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-sm font-black text-white">M</span>
+          Start Playing
+        </a>
+        <a href="#how" class="bg-white/15 backdrop-blur-md text-white font-semibold px-8 py-4 rounded-full hover:bg-white/25 transition border border-white/25">
+          See How It Works
+        </a>
+      </div>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0 h-28 teal-wave"></div>
+  </section>
+
+  <!-- ========== INTRO ========== -->
+  <section class="bg-[#00E5C8] py-28 px-6 meet-section">
+    <div class="max-w-4xl mx-auto text-center">
+      <p class="meet-label text-lg font-semibold text-teal-900/60 mb-5 tracking-wide uppercase opacity-0">Introducing MotionPlay</p>
+      <h2 class="meet-title text-4xl md:text-6xl font-black text-gray-900 leading-[1.05] opacity-0">
+        No controllers.<br>
+        Just <span class="italic">you</span>.
+      </h2>
+      <p class="meet-desc mt-8 text-xl text-gray-800/80 max-w-2xl mx-auto leading-relaxed opacity-0">
+        Powered by TensorFlow MoveNet and Hands, MotionPlay tracks your full body and hands in real time — turning movement into pure play.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== GAMES THAT MAKE YOU ========== -->
+  <section id="games" class="py-28 px-6 bg-white">
+    <div class="max-w-6xl mx-auto">
+      
+      <div class="text-center mb-20">
+        <p class="text-xl md:text-2xl font-medium text-gray-500 mb-3 games-label opacity-0">Games that make you</p>
+        <div class="cycling-word text-6xl md:text-8xl font-black tracking-tighter text-gray-900">
+          <span>JUMP</span>
+          <span>DANCE</span>
+          <span>PUNCH</span>
+          <span>STRETCH</span>
+          <span>CATCH</span>
+          <span>STRIKE</span>
+          <span>BALANCE</span>
+          <span>WIN</span>
+        </div>
+      </div>
+
+      <!-- Feature cards -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+            <span class="text-6xl">🕺</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Dance Battles</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">Hit the moves. Score points. Beat your friends with pure motion.</p>
+          </div>
+        </div>
+
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center">
+            <span class="text-6xl">🥊</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Action Games</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">Punch, dodge, jump and strike. Your body is the controller.</p>
+          </div>
+        </div>
+
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center">
+            <span class="text-6xl">✋</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Hand Magic</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">Precise hand tracking opens up puzzles, drawing, and creative play.</p>
+          </div>
+        </div>
+
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center">
+            <span class="text-6xl">👨‍👩‍👧‍👦</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Family Mode</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">Multiplayer fun for all ages. No controllers needed.</p>
+          </div>
+        </div>
+
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+            <span class="text-6xl">🧠</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Mind + Body</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">Challenges that mix movement with quick thinking and reaction.</p>
+          </div>
+        </div>
+
+        <div class="game-card bg-white border border-gray-100 rounded-[28px] overflow-hidden shadow-sm opacity-0">
+          <div class="h-48 bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center">
+            <span class="text-6xl">🔥</span>
+          </div>
+          <div class="p-7">
+            <h3 class="text-xl font-bold">Daily Challenges</h3>
+            <p class="mt-2 text-gray-500 text-[15px]">New ways to move every day. Keep the streak alive.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HOW IT WORKS / TECH ========== -->
+  <section id="tech" class="py-28 px-6 bg-gray-950 text-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-16">
+        <p class="tech-label text-teal-400 font-semibold tracking-wide uppercase mb-4 opacity-0">The Magic Inside</p>
+        <h2 class="tech-title text-4xl md:text-5xl font-black tracking-tight opacity-0">
+          Powered by real AI
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="tech-card bg-white/5 border border-white/10 rounded-3xl p-9 opacity-0">
+          <div class="text-4xl mb-5">🦴</div>
+          <h3 class="text-2xl font-bold mb-3">TensorFlow MoveNet</h3>
+          <p class="text-gray-400 leading-relaxed">
+            Ultra-fast full-body pose estimation. Tracks 17 key points in real time so every jump, stretch, and dance move is captured with precision.
+          </p>
+        </div>
+
+        <div class="tech-card bg-white/5 border border-white/10 rounded-3xl p-9 opacity-0">
+          <div class="text-4xl mb-5">🤚</div>
+          <h3 class="text-2xl font-bold mb-3">Hands Tracking</h3>
+          <p class="text-gray-400 leading-relaxed">
+            Advanced hand and finger tracking that unlocks gesture controls, drawing, puzzles, and fine motor play — all without touching a single button.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-12 grid sm:grid-cols-3 gap-6 text-center">
+        <div class="tech-stat opacity-0">
+          <div class="text-4xl font-black text-teal-400">Real-time</div>
+          <p class="text-gray-400 mt-2">Lightning fast tracking</p>
+        </div>
+        <div class="tech-stat opacity-0">
+          <div class="text-4xl font-black text-teal-400">No gear</div>
+          <p class="text-gray-400 mt-2">Just a camera</p>
+        </div>
+        <div class="tech-stat opacity-0">
+          <div class="text-4xl font-black text-teal-400">Private</div>
+          <p class="text-gray-400 mt-2">Runs on-device</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHY MOTIONPLAY ========== -->
+  <section class="py-28 px-6 bg-gray-50">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="peace-title text-4xl md:text-5xl font-black text-center mb-16 tracking-tight opacity-0">
+        Built for real life
+      </h2>
+      
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="peace-card bg-white rounded-3xl p-9 shadow-sm opacity-0">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-2xl font-black text-teal-700 mb-6">1</div>
+          <h3 class="text-xl font-bold mb-2">Works with any camera</h3>
+          <p class="text-gray-500 leading-relaxed">Laptop, phone, or webcam — just open MotionPlay and start moving.</p>
+        </div>
+        <div class="peace-card bg-white rounded-3xl p-9 shadow-sm opacity-0">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-2xl font-black text-teal-700 mb-6">2</div>
+          <h3 class="text-xl font-bold mb-2">Privacy first</h3>
+          <p class="text-gray-500 leading-relaxed">Pose detection runs locally. Your video never leaves your device.</p>
+        </div>
+        <div class="peace-card bg-white rounded-3xl p-9 shadow-sm opacity-0">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-2xl font-black text-teal-700 mb-6">3</div>
+          <h3 class="text-xl font-bold mb-2">All ages welcome</h3>
+          <p class="text-gray-500 leading-relaxed">From kids to grandparents — movement is for everyone.</p>
+        </div>
+        <div class="peace-card bg-white rounded-3xl p-9 shadow-sm opacity-0">
+          <div class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-2xl font-black text-teal-700 mb-6">4</div>
+          <h3 class="text-xl font-bold mb-2">Instant fun</h3>
+          <p class="text-gray-500 leading-relaxed">No setup. No controllers. Just jump in and play.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FINAL CTA ========== -->
+  <section id="cta" class="py-32 px-6 bg-gray-950 text-white">
+    <div class="max-w-3xl mx-auto text-center">
+      <h2 class="cta-title text-4xl md:text-6xl font-black tracking-tight leading-[1.05] opacity-0">
+        Ready to move?
+      </h2>
+      <p class="cta-desc mt-6 text-xl text-gray-400 opacity-0">
+        Turn your room into a playground in seconds.
+      </p>
+      
+      <div class="cta-buttons mt-14 flex flex-col sm:flex-row items-center justify-center gap-4 opacity-0">
+        <a href="#" class="bg-[#00E5C8] text-gray-900 font-bold text-lg px-11 py-4 rounded-full hover:bg-teal-300 transition shadow-2xl shadow-teal-500/20">
+          Launch MotionPlay
+        </a>
+        <a href="#" class="border border-white/20 text-white font-semibold px-11 py-4 rounded-full hover:bg-white/10 transition">
+          Watch Demo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-black text-gray-500 py-16 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-12">
+      <div>
+        <div class="text-2xl font-black text-white mb-4">motion<span class="text-teal-400">play</span></div>
+        <p class="text-sm max-w-xs leading-relaxed">AI-powered active play for the whole family. Powered by TensorFlow MoveNet & Hands.</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-10 text-sm">
+        <div>
+          <p class="font-semibold text-white mb-4">Product</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="hover:text-white transition">How it works</a></li>
+            <li><a href="#" class="hover:text-white transition">Games</a></li>
+            <li><a href="#" class="hover:text-white transition">Tech</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold text-white mb-4">Support</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="hover:text-white transition">Help</a></li>
+            <li><a href="#" class="hover:text-white transition">Privacy</a></li>
+            <li><a href="#" class="hover:text-white transition">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold text-white mb-4">Company</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="hover:text-white transition">About</a></li>
+            <li><a href="#" class="hover:text-white transition">Blog</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto mt-16 pt-8 border-t border-gray-800 text-sm">
+      © 2026 MotionPlay. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero timeline
+    const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+    heroTl
+      .to(".hero-image", { scale: 1, duration: 2.4, ease: "power2.out" })
+      .to(".hero-word", {
+        y: 0,
+        opacity: 1,
+        duration: 1,
+        stagger: 0.09
+      }, "-=1.8")
+      .to(".hero-sub", { opacity: 1, y: 0, duration: 0.8 }, "-=0.6")
+      .to(".hero-cta", { opacity: 1, y: 0, duration: 0.9 }, "-=0.5");
+
+    // Cycling words
+    const words = gsap.utils.toArray(".cycling-word span");
+    let currentWord = 0;
+    gsap.set(words[0], { y: 0, opacity: 1 });
+
+    function cycleWords() {
+      const next = (currentWord + 1) % words.length;
+      const tl = gsap.timeline();
+
+      tl.to(words[currentWord], {
+        y: -120,
+        opacity: 0,
+        duration: 0.55,
+        ease: "power3.inOut"
+      })
+      .fromTo(words[next], 
+        { y: 120, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "power3.inOut" },
+        "-=0.35"
+      );
+
+      currentWord = next;
+    }
+
+    setInterval(cycleWords, 1800);
+
+    // Scroll animations
+    gsap.timeline({
+      scrollTrigger: { trigger: ".meet-section", start: "top 75%" }
+    })
+    .to(".meet-label", { opacity: 1, y: 0, duration: 0.7 })
+    .to(".meet-title", { opacity: 1, y: 0, duration: 0.9 }, "-=0.4")
+    .to(".meet-desc", { opacity: 1, y: 0, duration: 0.8 }, "-=0.5");
+
+    gsap.to(".games-label", {
+      opacity: 1, y: 0, duration: 0.8,
+      scrollTrigger: { trigger: ".games-label", start: "top 85%" }
+    });
+
+    gsap.to(".game-card", {
+      opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: "power3.out",
+      scrollTrigger: { trigger: ".game-card", start: "top 85%" }
+    });
+
+    gsap.timeline({
+      scrollTrigger: { trigger: "#tech", start: "top 75%" }
+    })
+    .to(".tech-label", { opacity: 1, y: 0, duration: 0.6 })
+    .to(".tech-title", { opacity: 1, y: 0, duration: 0.8 }, "-=0.3")
+    .to(".tech-card", { opacity: 1, y: 0, duration: 0.8, stagger: 0.15 }, "-=0.4")
+    .to(".tech-stat", { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 }, "-=0.3");
+
+    gsap.to(".peace-title", {
+      opacity: 1, y: 0, duration: 0.9,
+      scrollTrigger: { trigger: ".peace-title", start: "top 80%" }
+    });
+
+    gsap.to(".peace-card", {
+      opacity: 1, y: 0, duration: 0.85, stagger: 0.15, ease: "power3.out",
+      scrollTrigger: { trigger: ".peace-card", start: "top 85%" }
+    });
+
+    gsap.timeline({
+      scrollTrigger: { trigger: "#cta", start: "top 75%" }
+    })
+    .to(".cta-title", { opacity: 1, y: 0, duration: 0.9 })
+    .to(".cta-desc", { opacity: 1, y: 0, duration: 0.7 }, "-=0.5")
+    .to(".cta-buttons", { opacity: 1, y: 0, duration: 0.8 }, "-=0.4");
+
+    // Parallax
+    gsap.to(".hero-image", {
+      yPercent: 18,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "section:first-of-type",
+        start: "top top",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MP4 and GLB Synchronisation</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eee;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        canvas {
+            width: 400px;
+            height: 300px;
+            border: 1px solid #333;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 15px;
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+<h2>Video + GLB Animation</h2>
+
+<div class="container">
+
+    <!-- Video -->
+    <div>
+        <h3>MP4 Video</h3>
+
+        <video id="video" width="400" height="300"
+            muted playsinline preload="auto" style="display:none">
+
+            <source src="/deep1.mp4" type="video/mp4">
+        </video>
+
+        <canvas id="videoCanvas" width="400" height="300"></canvas>
+    </div>
+
+    <!-- GLB -->
+    <div>
+        <h3>3D Model</h3>
+        <div id="model-container"></div>
+    </div>
+
+</div>
+
+<button onclick="playVideo()">Play</button>
+<button onclick="pauseVideo()">Pause</button>
+<button onclick="restartVideo()">Restart</button>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+import { GLTFLoader } from
+    'three/addons/loaders/GLTFLoader.js';
+
+const video = document.getElementById('video');
+
+const videoCanvas = document.getElementById('videoCanvas');
+const videoContext = videoCanvas.getContext('2d');
+
+const modelContainer = document.getElementById('model-container');
+
+let mixer;
+let action;
+let clip;
+let modelLoaded = false;
+let videoReady = false;
+let started = false;
+
+// --------------------------
+// THREE.JS SCENE
+// --------------------------
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0xeeeeee);
+
+const camera = new THREE.PerspectiveCamera(
+    35,
+    400 / 300,
+    0.1,
+    1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(400, 300);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+modelContainer.appendChild(renderer.domElement);
+
+// Lighting
+
+const ambientLight = new THREE.AmbientLight(
+    0xffffff,
+    2
+);
+
+scene.add(ambientLight);
+
+const directionalLight = new THREE.DirectionalLight(
+    0xffffff,
+    3
+);
+
+directionalLight.position.set(5, 5, 5);
+
+scene.add(directionalLight);
+
+// --------------------------
+// LOAD GLB
+// --------------------------
+
+const loader = new GLTFLoader();
+
+loader.load(
+    '/123q.glb',
+
+    function(gltf) {
+
+        const model = gltf.scene;
+
+        scene.add(model);
+
+        // Centre and scale model
+
+        const box = new THREE.Box3().setFromObject(model);
+
+        const centre = box.getCenter(new THREE.Vector3());
+
+        const size = box.getSize(new THREE.Vector3());
+
+        model.position.sub(centre);
+
+        const maxDimension = Math.max(
+            size.x,
+            size.y,
+            size.z
+        );
+
+        camera.position.set(
+            0,
+            maxDimension * 0.4,
+            maxDimension * 2.5
+        );
+
+        camera.lookAt(0, 0, 0);
+
+        // Animation mixer
+
+        mixer = new THREE.AnimationMixer(model);
+
+        if (gltf.animations.length > 0) {
+
+            clip = gltf.animations[0];
+
+            action = mixer.clipAction(clip);
+
+            action.setLoop(THREE.LoopOnce, 1);
+
+            action.clampWhenFinished = true;
+
+            action.play();
+
+            action.paused = false;
+
+        } else {
+            console.warn('No animation found in GLB');
+        }
+
+        modelLoaded = true;
+
+        checkReady();
+    },
+
+    undefined,
+
+    function(error) {
+        console.error('GLB loading error:', error);
+    }
+);
+
+// --------------------------
+// VIDEO READY
+// --------------------------
+
+video.addEventListener('canplay', function() {
+
+    videoReady = true;
+
+    checkReady();
+
+});
+
+// --------------------------
+// START BOTH TOGETHER
+// --------------------------
+
+function checkReady() {
+
+    if (modelLoaded && videoReady && !started) {
+
+        started = true;
+
+        playVideo();
+
+    }
+}
+
+// --------------------------
+// PLAY
+// --------------------------
+
+window.playVideo = function() {
+
+    video.play().then(() => {
+
+        if (action) {
+            action.paused = false;
+        }
+
+    }).catch(error => {
+
+        console.error('Video playback error:', error);
+
+    });
+
+};
+
+// --------------------------
+// PAUSE
+// --------------------------
+
+window.pauseVideo = function() {
+
+    video.pause();
+
+    if (action) {
+        action.paused = true;
+    }
+
+};
+
+// --------------------------
+// RESTART BOTH
+// --------------------------
+
+window.restartVideo = function() {
+
+    video.pause();
+
+    video.currentTime = 0;
+
+    if (action) {
+
+        action.reset();
+
+        action.play();
+
+        action.time = 0;
+
+        mixer.update(0);
+
+    }
+
+    video.play().catch(console.error);
+
+};
+
+// --------------------------
+// SYNC VIDEO AND GLB
+// --------------------------
+
+function syncAnimation() {
+
+    if (
+        action &&
+        mixer &&
+        video.duration &&
+        Number.isFinite(video.duration)
+    ) {
+
+        // Get video progress (0 to 1)
+
+        const progress =
+            video.currentTime / video.duration;
+
+        // Map video progress to GLB animation duration
+
+        action.time = progress * clip.duration;
+
+        // Apply animation at exact corresponding time
+
+        mixer.update(0);
+
+    }
+
+}
+
+// --------------------------
+// DRAW VIDEO ON CANVAS
+// --------------------------
+
+function drawVideo() {
+
+    if (video.readyState >= 2) {
+
+        videoContext.drawImage(
+            video,
+            0,
+            0,
+            videoCanvas.width,
+            videoCanvas.height
+        );
+
+    }
+
+}
+
+// --------------------------
+// AUTOMATIC RESTART
+// --------------------------
+
+video.addEventListener('ended', function() {
+
+    restartVideo();
+
+});
+
+// --------------------------
+// MAIN RENDER LOOP
+// --------------------------
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    if (!video.paused && !video.ended) {
+
+        drawVideo();
+
+        syncAnimation();
+
+    }
+
+    renderer.render(scene, camera);
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>

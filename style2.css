@@ -1,0 +1,154 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: auto;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10101c;
+    color: white;
+}
+
+/* Shared 3D canvas */
+
+#model-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Sections */
+
+.story {
+    position: relative;
+    z-index: 2;
+}
+
+.panel {
+    height: 100vh;
+    min-height: 650px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 8%;
+    overflow: hidden;
+}
+
+/* Section backgrounds */
+
+.hero {
+    background: linear-gradient(
+        120deg,
+        rgba(25, 20, 50, 0.96),
+        rgba(40, 30, 80, 0.4)
+    );
+}
+
+.section-two {
+    background: linear-gradient(
+        120deg,
+        rgba(20, 50, 65, 0.4),
+        rgba(10, 20, 40, 0.85)
+    );
+}
+
+.section-three {
+    background: linear-gradient(
+        120deg,
+        rgba(65, 25, 65, 0.5),
+        rgba(20, 15, 40, 0.85)
+    );
+}
+
+.section-four {
+    background: linear-gradient(
+        120deg,
+        rgba(30, 35, 70, 0.5),
+        rgba(10, 10, 30, 0.9)
+    );
+}
+
+.section-five {
+    background: linear-gradient(
+        120deg,
+        rgba(40, 20, 70, 0.7),
+        rgba(15, 10, 35, 0.95)
+    );
+}
+
+/* Text */
+
+.content {
+    width: 45%;
+    max-width: 500px;
+    position: relative;
+    z-index: 3;
+}
+
+.content.left {
+    margin-right: auto;
+}
+
+.content.right {
+    margin-left: auto;
+}
+
+.content span {
+    color: #a78bfa;
+    letter-spacing: 4px;
+    font-size: 12px;
+}
+
+.content h1,
+.content h2 {
+    font-size: clamp(45px, 7vw, 90px);
+    line-height: 0.95;
+    margin: 25px 0;
+}
+
+.content p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: #ccc;
+    max-width: 350px;
+}
+
+.explore {
+    margin-top: 30px;
+    padding: 16px 30px;
+    border: 0;
+    border-radius: 30px;
+    background: #8b5cf6;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+@media (max-width: 700px) {
+    .panel {
+        padding: 7%;
+    }
+
+    .content {
+        width: 65%;
+    }
+
+    .content h1,
+    .content h2 {
+        font-size: 48px;
+    }
+
+    .content p {
+        font-size: 14px;
+    }
+}

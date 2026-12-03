@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" >
+
+<head>
+  
+  <meta charset="UTF-8">
+  
+
+    <link rel="apple-touch-icon" type="image/png" href="https://cpwebassets.codepen.io/assets/favicon/apple-touch-icon-5ae1a0698dcc2402e9712f7d01ed509a57814f994c660df9f7a952f3060705ee.png" />
+
+    <meta name="apple-mobile-web-app-title" content="CodePen">
+
+    <link rel="icon" type="image/x-icon" href="https://cpwebassets.codepen.io/assets/favicon/favicon-aec34940fbc1a6e787974dcd360f2c6b63348d4b1f4e06c77743096d55480f33.ico" />
+
+    <link rel="mask-icon" type="image/x-icon" href="https://cpwebassets.codepen.io/assets/favicon/logo-pin-b4b4269c16397ad2f0f7a01bcdf513a1994f4c94b8af2f191c09eb0d601762b1.svg" color="#111" />
+
+
+
+  
+    <script src="https://cpwebassets.codepen.io/assets/common/stopExecutionOnTimeout-f07739098a39bd4e74ddd974652dac904146f33fdc1ecab356e8c809a05faccb.js"></script>
+
+
+  <title>GSAP Starter Template</title>
+
+    <link rel="canonical" href="https://codepen.io/GreenSock/pen/gOVvyKG">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  
+  
+<style>
+@import url("https://fonts.googleapis.com/css?family=Signika+Negative:300,400&display=swap");
+
+body {
+  margin: 0;
+  height: calc(var(--browser-height, 100vh) * 5);
+  font-family: "Signika Negative", sans-serif;
+  font-weight: 300;
+  margin-top: 100px;
+}
+.header {
+  background: blue;
+  text-align: center;
+  height: 100px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scroll-down {
+  height: var(--browser-height, 100vh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#reveal-text-on-scroll {
+  overflow: hidden;
+}
+
+.wrapper {
+  width: calc(var(--browser-width, 100vw) * 2);
+  display: flex;
+}
+
+.background {
+  width: 50%;
+  height: var(--browser-height, 100vh);
+  background: red;
+}
+
+.reveal-text {
+  width: 50%;
+  background: green;
+  margin: 0;
+}
+</style>
+
+  <script>
+  window.console = window.console || function(t) {};
+</script>
+
+  
+  
+</head>
+
+<body translate="no">
+  <style>
+  :root {
+    --desktop-breakpoint: 1919.98px;
+    --zoom-breakpoint: 1000.02px;
+    --browser-zoom: 1;
+    --browser-height: 100vh;
+    --browser-width: 100vw;
+  }
+
+  @media (min-width: 1000.02px) and (max-width: 1919.98px) {
+    body {
+      zoom: var(--browser-zoom);
+    }
+  }
+</style>
+
+<div class="header">
+  <h1>Header</h1>
+</div>
+
+<div class="scroll-down">
+  <h1>
+    Scrolldown
+  </h1>
+
+</div>
+
+<div id="reveal-text-on-scroll">
+
+  <div class="wrapper">
+
+    <div class="background"></div>
+
+    <div class="reveal-text">
+      <h2>The problem here is in screen width between 1200 and 1920 there is a zoom on the body to make it as 1 single breakpoint from laptop to desktop</h2>
+      <h2>but there is seems to be a problem with the zoom with scroll triger</h2>
+    </div>
+
+  </div>
+</div>
+  <script src='https://unpkg.co/gsap@3/dist/gsap.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/CSSRulePlugin.min.js'></script>
+<script src='https://assets.codepen.io/16327/CustomBounce3.min.js'></script>
+<script src='https://assets.codepen.io/16327/CustomEase3.min.js'></script>
+<script src='https://assets.codepen.io/16327/CustomWiggle3.min.js'></script>
+<script src='https://assets.codepen.io/16327/DrawSVGPlugin3.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/Draggable.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/EaselPlugin.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/EasePack.min.js'></script>
+<script src='https://assets.codepen.io/16327/Flip.min.js'></script>
+<script src='https://assets.codepen.io/16327/GSDevTools3.min.js'></script>
+<script src='https://assets.codepen.io/16327/InertiaPlugin.min.js'></script>
+<script src='https://assets.codepen.io/16327/MorphSVGPlugin3.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/MotionPathPlugin.min.js'></script>
+<script src='https://assets.codepen.io/16327/MotionPathHelper.min.js'></script>
+<script src='https://assets.codepen.io/16327/PhysicsPropsPlugin3.min.js'></script>
+<script src='https://assets.codepen.io/16327/Physics2DPlugin3.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/PixiPlugin.min.js'></script>
+<script src='https://assets.codepen.io/16327/ScrambleTextPlugin3.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/ScrollToPlugin.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js'></script>
+<script src='https://assets.codepen.io/16327/SplitText3.min.js'></script>
+<script src='https://unpkg.com/gsap@3/dist/TextPlugin.min.js'></script>
+<script src='https://assets.codepen.io/16327/ScrollSmoother.min.js'></script>
+<script src='https://unpkg.com/gsap/dist/Observer.min.js'></script>
+    <script id="rendered-js" >
+console.clear();
+
+let zoom = 1;
+
+function setZoom() {
+  const doc = document.documentElement;
+  // set the zoom value for matching laptop view to desktop
+  let desktopBreakpoint =
+  parseInt(
+  getComputedStyle(document.documentElement).getPropertyValue(
+  "--desktop-breakpoint")) ??
+
+  1920;
+  let zoomBreakpoint =
+  parseInt(
+  getComputedStyle(document.documentElement).getPropertyValue(
+  "--zoom-breakpoint")) ??
+
+  1000.02;
+  doc.style.setProperty(
+  "--browser-zoom",
+  `${parseFloat(window.innerWidth / desktopBreakpoint).toFixed(2)}`);
+
+  // set the css-variable value for --browser-height - take in account zoom out and add it to maintain actual 100vh
+  // check if current window width is less than the zoom breakpoint, if so, set the zoom to 1
+  zoom = desktopBreakpoint / window.innerWidth;
+  if (window.innerWidth < zoomBreakpoint || zoom < 1) {
+    doc.style.setProperty("--browser-height", `${window.innerHeight}px`);
+    doc.style.setProperty("--browser-width", `${window.innerWidth}px`);
+  } else {
+    doc.style.setProperty("--browser-height", `${window.innerHeight * zoom}px`);
+    doc.style.setProperty("--browser-width", `${window.innerWidth * zoom}px`);
+  }
+}
+setZoom();
+
+ScrollTrigger.scrollerProxy(window, {
+  scrollTop(value) {
+    if (arguments.length) {
+      window.scrollTo(0, value / zoom); // setter
+    }
+    return window.pageYOffset * zoom; // getter
+  },
+  getBoundingClientRect() {
+    return {
+      top: 0,
+      left: 0,
+      width: window.innerWidth,
+      height: window.innerHeight };
+
+  } });
+
+console.log(zoom);
+let tl = gsap.timeline({
+  scrollTrigger: {
+    trigger: "#reveal-text-on-scroll",
+    markers: true,
+    start:
+    "top " + (
+    100 + (
+    zoom > 1 ? window.innerHeight * (1 - zoom) + 78 * (1 - zoom) : 0)),
+    end: "+=100%",
+    pin: true,
+    pinType: "transform",
+    scrub: 0.5 } });
+
+
+
+tl.to(
+".wrapper",
+{
+  x: "-50%",
+  duration: 2 },
+
+"<");
+//# sourceURL=pen.js
+  </script>
+
+  
+</body>
+
+</html>
