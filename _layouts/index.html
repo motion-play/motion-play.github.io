@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
   <script type="importmap">
   {
     "imports": {
@@ -18,6 +18,55 @@
     }
   }
   </script>
+  <style>
+    .model-showcase {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 64px 0;
+      background: radial-gradient(ellipse at 70% 50%, #18243b 0%, #0b0d12 65%);
+    }
+    .glb-viewer {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      min-height: 200px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, rgba(49,75,116,.28), rgba(11,13,18,.1) 70%);
+    }
+    .glb-viewer1 {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      min-height: 200px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, rgba(49,75,116,.28), rgba(11,13,18,.1) 70%);
+    }
+    .glb-viewer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .glb-viewer1 canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .glb-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #aeb8ca;
+      font: 500 14px Inter, sans-serif;
+      pointer-events: none;
+    }
+    @media (max-width: 760px) {
+      .model-showcase { padding: 42px 0; }
+      .glb-viewer { height: 300px; min-height: 280px; }
+    }
+  </style>
+
 </head>
 <body>
   <!-- ===== NAV ===== -->
@@ -102,55 +151,7 @@
   <div id="glb-viewer1" class="glb-viewer1" aria-label="Rotating 3D smartphone model"></div>
     
 </section>
-  <style>
-    .model-showcase {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      padding: 64px 0;
-      background: radial-gradient(ellipse at 70% 50%, #18243b 0%, #0b0d12 65%);
-    }
-    .glb-viewer {
-      position: relative;
-      width: 100%;
-      height: 200px;
-      min-height: 200px;
-      overflow: hidden;
-      background: radial-gradient(ellipse at center, rgba(49,75,116,.28), rgba(11,13,18,.1) 70%);
-    }
-    .glb-viewer1 {
-      position: relative;
-      width: 100%;
-      height: 200px;
-      min-height: 200px;
-      overflow: hidden;
-      background: radial-gradient(ellipse at center, rgba(49,75,116,.28), rgba(11,13,18,.1) 70%);
-    }
-    .glb-viewer canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .glb-viewer1 canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .glb-loading {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      color: #aeb8ca;
-      font: 500 14px Inter, sans-serif;
-      pointer-events: none;
-    }
-    @media (max-width: 760px) {
-      .model-showcase { padding: 42px 0; }
-      .glb-viewer { height: 300px; min-height: 280px; }
-    }
-  </style>
-
+  
 <script type="module">
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -187,7 +188,7 @@
 
     // ---------- VIDEO SETUP ----------
     const video = document.createElement('video');
-    video.src = './deep1.mp4';   // ← change this to your real mp4 filename
+    video.src = '/assets/mp4/deep1.mp4';   // ← change this to your real mp4 filename
     video.crossOrigin = 'anonymous';
     video.loop = true;
     video.muted = true;              // required for autoplay
@@ -227,7 +228,7 @@
 
     const loader = new GLTFLoader();
     loader.load(
-      './smartphone.glb',
+      '/assets/models/smartphone.glb',
       (gltf) => {
         model = gltf.scene;
 
@@ -388,7 +389,7 @@ const loader = new GLTFLoader();
 
 loader.load(
 
-  './123p.glb',
+  '/assets/models/123p.glb',
 
   (gltf) => {
 
@@ -1027,6 +1028,6 @@ viewer1.cleanup = () => {
     </div>
   </footer>
 
-  <script src="main.js"></script>
+  <script src="/assets/js/main.js"></script>
 </body>
 </html>
