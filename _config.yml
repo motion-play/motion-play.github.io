@@ -29,6 +29,17 @@ markdown: kramdown
 theme: minima
 plugins:
   - jekyll-feed
+# Include custom pages folder
+include:
+  - _pages
+
+# Default layout for pages
+defaults:
+  - scope:
+      path: "_pages"
+      type: "pages"
+    values:
+      layout: page
 
 # Exclude from processing.
 # The following items will not be processed, by default. Create a custom list
