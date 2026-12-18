@@ -9,7 +9,7 @@ import { defineConfig } from 'vite';
 export default defineConfig(() => {
   return {
     // React application lives at /app/
-    base: '/app/',
+    base: '/',
 
     plugins: [
       react(),
