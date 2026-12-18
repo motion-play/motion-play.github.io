@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -25,46 +24,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Install Node for Vite and React.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      # Install Ruby for Jekyll.
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-          bundler-cache: true
 
-      # Configure GitHub Pages.
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
-
-      # Install JavaScript dependencies.
       - name: Install Node dependencies
         run: npm ci
 
-      # Build the React homepage.
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Build Vite application
         run: npm run build
 
-      # Build the Jekyll blog and pages.
       - name: Build Jekyll website
         run: bundle exec jekyll build --destination _site
         env:
           JEKYLL_ENV: production
 
-      # Put the React homepage and its assets at the website root.
-      - name: Combine Vite and Jekyll output
+      - name: Combine React and Jekyll websites
         run: |
           cp -a dist/. _site/
           touch _site/.nojekyll
 
-      # Upload the complete website.
-      - name: Upload GitHub Pages artifact
+      - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./_site
