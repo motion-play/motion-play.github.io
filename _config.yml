@@ -39,8 +39,7 @@ exclude:
   - vendor
   - Gemfile
   - Gemfile.lock
-  - package.json
-  - package-lock.json
+
   - vite.config.ts
   - tsconfig.json
   - src
