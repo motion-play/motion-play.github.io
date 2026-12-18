@@ -37,9 +37,9 @@ export default defineConfig(() => {
           display: 'standalone',
 
           // Keep PWA contained within the React application
-          id: '/app/',
-          scope: '/app/',
-          start_url: '/app/',
+          id: '/',
+          scope: '/',
+          start_url: '/',
 
           icons: [
             {
@@ -176,7 +176,7 @@ export default defineConfig(() => {
 
     // Build directly into the Jekyll website
     build: {
-      outDir: 'app',
+      outDir: 'dist',
       emptyOutDir: true,
       manifest: true,
     },
