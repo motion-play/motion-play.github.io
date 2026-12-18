@@ -1,6 +1,28 @@
-_site
-.sass-cache
-.jekyll-metadata
+
+# Node
+node_modules/
+
+# Vite build output
+dist/
+dev-dist/
+
+# Old generated application output
+app/
+
+# Jekyll
 _site/
-Gemfile.lock
-node_modules
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Ruby
+.bundle/
+vendor/
+
+# macOS
+.DS_Store
+
+# Environment files
+.env
+.env.*
+!.env.example

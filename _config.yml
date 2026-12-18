@@ -14,19 +14,18 @@ baseurl: ""
 twitter_username:
 github_username:
 
-# Build settings
+# Jekyll build settings
 markdown: kramdown
 theme: minima
 
 plugins:
   - jekyll-feed
 
-# Include custom pages
+# Include the existing Jekyll pages.
 include:
   - _pages
-  - app
 
-# Default layout for pages
+# Default layout for custom pages.
 defaults:
   - scope:
       path: "_pages"
@@ -34,7 +33,7 @@ defaults:
     values:
       layout: page
 
-# Exclude development dependencies and source files
+# Do not let Jekyll publish Vite source or generated output.
 exclude:
   - node_modules
   - vendor
@@ -43,7 +42,14 @@ exclude:
   - package.json
   - package-lock.json
   - vite.config.ts
+  - tsconfig.json
   - src
+  - public
+  - app
+  - dist
+  - dev-dist
+  - tests
   - .github
   - .gitignore
   - .git
+  - .DS_Store

@@ -7,8 +7,11 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
+  const rootDir = import.meta.dirname;
+  const distDir = path.resolve(rootDir, 'dist');
+
   return {
-    // React application lives at /app/
+    // MotionPlay React homepage is served from the website root.
     base: '/',
 
     plugins: [
@@ -36,7 +39,6 @@ export default defineConfig(() => {
           background_color: '#000000',
           display: 'standalone',
 
-          // Keep PWA contained within the React application
           id: '/',
           scope: '/',
           start_url: '/',
@@ -57,8 +59,8 @@ export default defineConfig(() => {
             {
               src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
-              type: 'image/png',
               purpose: 'maskable',
+              type: 'image/png',
             },
           ],
         },
@@ -68,12 +70,11 @@ export default defineConfig(() => {
             '**/*.{js,css,html,ico,png,svg,woff2}',
           ],
 
-          // Cache optional engines when first used
           runtimeCaching: [
             {
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin &&
-                /^\/app\/assets\/(AvatarLabView|pose-detection|dist-).*\.js$/.test(
+                /^\/assets\/(AvatarLabView|pose-detection|dist-).*\.js$/.test(
                   url.pathname
                 ),
 
@@ -107,7 +108,8 @@ export default defineConfig(() => {
         },
       }),
 
-      // Preserve unbundled source assets
+      // Preserve unbundled source assets.
+      // These are copied into the final root-level Vite build.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -117,22 +119,18 @@ export default defineConfig(() => {
             return;
           }
 
-          const appDir = path.resolve(import.meta.dirname, 'app');
-          const srcAssets = path.resolve(
-            import.meta.dirname,
+          const srcAssets = path.resolve(rootDir, 'src/assets');
+          const distAssets = path.resolve(
+            distDir,
             'src/assets'
           );
 
-          const appAssets = path.resolve(
-            appDir,
-            'src/assets'
-          );
+          if (fs.existsSync(srcAssets)) {
+            fs.mkdirSync(distAssets, {
+              recursive: true,
+            });
 
-          if (
-            fs.existsSync(appDir) &&
-            fs.existsSync(srcAssets)
-          ) {
-            fs.cpSync(srcAssets, appAssets, {
+            fs.cpSync(srcAssets, distAssets, {
               recursive: true,
               force: true,
             });
@@ -141,7 +139,6 @@ export default defineConfig(() => {
       },
     ],
 
-    // Pre-bundle React dependencies
     optimizeDeps: {
       include: [
         'react',
@@ -155,17 +152,19 @@ export default defineConfig(() => {
       dedupe: ['react', 'react-dom'],
 
       alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
 
         '@mediapipe/pose': path.resolve(
-          import.meta.dirname,
+          rootDir,
           'src/lib/mediapipePoseShim.ts'
         ),
       },
     },
 
-    // Development server
     server: {
+      port: 3000,
+      host: '0.0.0.0',
+
       hmr: process.env.DISABLE_HMR !== 'true',
 
       watch:
@@ -174,7 +173,7 @@ export default defineConfig(() => {
           : {},
     },
 
-    // Build directly into the Jekyll website
+    // Build the React website into dist.
     build: {
       outDir: 'dist',
       emptyOutDir: true,
