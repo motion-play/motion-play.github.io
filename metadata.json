@@ -1,0 +1,6 @@
+{
+  "name": "MotionPlay",
+  "description": "Motion capture gaming and movement academy: turn your body movements into interactive gameplay and guided practice right in your browser.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

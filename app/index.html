@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MotionPlay | Move. Play. Challenge.</title>
+    <meta
+      name="description"
+      content="MotionPlay turns your body movements into interactive gameplay, guided Academy movement practice, and live 3D character mirroring using optional in-browser motion tracking."
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="apple-mobile-web-app-title" content="MotionPlay" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="/app/icon.svg" />
+    <link rel="icon" type="image/png" href="/app/pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+    <meta property="og:title" content="MotionPlay | Move. Play. Challenge." />
+    <meta
+      property="og:description"
+      content="Play with your body. No controllers, no complicated equipment. Just you, your movement, the Academy, and the game."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('mp-platform-settings');
+          var parsed = raw ? JSON.parse(raw) : null;
+          var pref = parsed && typeof parsed.theme === 'string' ? parsed.theme : 'dark';
+          var resolved =
+            pref === 'dynamic'
+              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : pref === 'light'
+              ? 'light'
+              : 'dark';
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.reduce = parsed && parsed.reduce ? 'true' : 'false';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', resolved === 'light' ? '#f8faf7' : '#000000');
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/app/assets/index-ClRWTH_h.js"></script>
+    <link rel="stylesheet" crossorigin href="/app/assets/index-iimg-oX0.css">
+  <link rel="manifest" href="/app/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/app/registerSW.js"></script></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

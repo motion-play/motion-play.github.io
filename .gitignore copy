@@ -1,0 +1,25 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+dev-dist/
+
+# Local tooling and deployment state
+.vercel/
+.vite/
+.cache/
+*.tsbuildinfo
+.idea/
+.vscode/
+Thumbs.db
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+*.zip
+motionplay-data.json

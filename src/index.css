@@ -1,0 +1,281 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  --mp-bg: #f6f8f4;
+  --mp-ink: #171c17;
+  --mp-muted: #526052;
+  --mp-surface: #ffffff;
+  --mp-surface-alt: #eef3ec;
+  --mp-line: #d4ded0;
+  --mp-sage: #dcebd9;
+  --mp-blue: #e0e9f7;
+  --mp-lavender: #eee4f5;
+  --mp-peach: #f8e2d5;
+  --mp-green: #8ef012;
+  --mp-green-ink: #141914;
+  --mp-green-text: #4d8f08;
+  --mp-accent-blue: #1677ff;
+  --mp-accent-purple: #a855f7;
+  --mp-shadow: rgba(20, 32, 20, 0.08);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --mp-bg: #050605;
+  --mp-ink: #f5f7f4;
+  --mp-muted: #9da69a;
+  --mp-surface: #101310;
+  --mp-surface-alt: #161b16;
+  --mp-line: #242a23;
+  --mp-sage: #1a2417;
+  --mp-blue: #151e29;
+  --mp-lavender: #221c2a;
+  --mp-peach: #28201b;
+  --mp-green-text: #8ef012;
+  --mp-shadow: rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: 'Sora', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    background-color: var(--mp-bg);
+    color: var(--mp-ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1, h2, .font-display {
+    font-family: 'Anton', Impact, sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--mp-accent-blue);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio Hero Atmosphere (immune to Tailwind utility specificity clashes) */
+.mp-hero-gradient {
+  background-color: #f8faf7;
+  background-image:
+    radial-gradient(ellipse at 76% 32%, rgba(22, 119, 255, 0.16), transparent 56%),
+    radial-gradient(circle at 18% 72%, rgba(142, 240, 18, 0.2), transparent 52%),
+    linear-gradient(135deg, #f8faf7 0%, #dcebd9 100%);
+}
+
+html[data-theme="dark"] .mp-hero-gradient {
+  background-color: #030403;
+  background-image:
+    radial-gradient(ellipse at 74% 30%, rgba(142, 240, 18, 0.1), transparent 55%),
+    radial-gradient(circle at 18% 72%, rgba(22, 119, 255, 0.11), transparent 54%),
+    linear-gradient(180deg, #040504 0%, #090c09 100%);
+}
+
+/* Signature MotionPlay angled diagonal cut on Academy & Editorial split heroes */
+@media (min-width: 768px) {
+  .mp-diagonal-cut {
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Subtle calibrated studio hatching for exercise illustration stages */
+.mp-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 14px,
+    rgba(23, 28, 23, 0.04) 14px,
+    rgba(23, 28, 23, 0.04) 15px
+  );
+}
+
+html[data-theme="dark"] .mp-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 14px,
+    rgba(255, 255, 255, 0.04) 14px,
+    rgba(255, 255, 255, 0.04) 15px
+  );
+}
+
+/* Subtle engineering dot grid for 3D Avatar & Motion stages */
+.mp-kinetic-grid {
+  background-image: radial-gradient(rgba(23, 28, 23, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+html[data-theme="dark"] .mp-kinetic-grid {
+  background-image: radial-gradient(rgba(142, 240, 18, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Hide horizontal carousel scrollbar cleanly */
+.mp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.mp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes mp-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mp-marquee 28s linear infinite;
+}
+
+@keyframes mp-wipe-out {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(100% 0, 100% 0, 82% 100%, 100% 100%);
+    opacity: 0;
+  }
+}
+
+.mp-welcome-wipe {
+  animation: mp-wipe-out 0.65s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+@keyframes mp-slot-snap {
+  0% {
+    transform: scale(0.95) translateY(6px);
+    opacity: 0.78;
+  }
+  65% {
+    transform: scale(1.018) translateY(-1px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes mp-snap-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(142, 240, 18, 0.52);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(142, 240, 18, 0);
+  }
+}
+
+@keyframes mp-float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.mp-slot-snap {
+  animation: mp-slot-snap 340ms cubic-bezier(0.34, 1.56, 0.64, 1), mp-snap-ring 480ms ease-out;
+}
+
+.mp-float-gentle {
+  animation: mp-float-gentle 5.2s ease-in-out infinite;
+}
+
+.mp-tactile {
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.mp-tactile:hover {
+  transform: translateY(-2px);
+}
+
+.mp-tactile:active {
+  transform: scale(0.97);
+}
+
+button:not(:disabled),
+summary {
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease,
+    box-shadow 180ms ease;
+}
+
+button:not(:disabled):active,
+summary:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduce="true"] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce="true"] *,
+html[data-reduce="true"] *::before,
+html[data-reduce="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+.mp-install{margin:auto;max-width:min(92vw,410px);max-height:90dvh;overflow:auto;background:var(--mp-surface);color:var(--mp-ink);border:1px solid var(--mp-line);border-radius:24px;padding:24px;line-height:1.5}
+.mp-install::backdrop{background:#040807b8}
+.mp-install img{border-radius:17px}
+.mp-install h2{margin:14px 0;font-size:32px}
+.mp-install ol{padding-left:22px;list-style:decimal}
+.mp-install li{margin:9px 0}
+.mp-install p{font-size:14px;color:var(--mp-muted);margin:16px 0}
+.mp-install button{background:#8ef012;color:#101510;border-radius:99px;font-weight:bold;width:100%;min-height:48px}
+@media(max-width:767px){
+ html[data-lite=true] header.sticky{padding-top:calc(env(safe-area-inset-top) + 10px);padding-inline:10px;gap:5px}
+ html[data-lite=true] header.sticky button[aria-label^="Appearance"] span{display:none}
+ html[data-lite=true] input,html[data-lite=true] select,html[data-lite=true] textarea{font-size:16px}
+}
+@media(max-width:767px){
+ html[data-lite=true] header.sticky nav{overflow-y:auto;max-height:calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain}
+}
+html[data-lite=true] body:has(.mp-pocket){overflow:hidden}
+html[data-lite=true] body:has(.mp-pocket) .mp-offline{display:none}

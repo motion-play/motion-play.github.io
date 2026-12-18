@@ -1,0 +1,229 @@
+{
+  "_BrandControls-CJmKf_17.js": {
+    "file": "assets/BrandControls-CJmKf_17.js",
+    "name": "BrandControls",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_ChallengeStrip-Di07jWDO.js": {
+    "file": "assets/ChallengeStrip-Di07jWDO.js",
+    "name": "ChallengeStrip",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_MelodyMenu-D3gRxf1n.css": {
+    "file": "assets/MelodyMenu-D3gRxf1n.css",
+    "src": "_MelodyMenu-D3gRxf1n.css"
+  },
+  "_MelodyMenu-XseP4NG9.js": {
+    "file": "assets/MelodyMenu-XseP4NG9.js",
+    "name": "MelodyMenu",
+    "imports": [
+      "index.html",
+      "_SocialLinks-D7rK2udp.js",
+      "_BrandControls-CJmKf_17.js",
+      "_square-hzNr6cT_.js"
+    ],
+    "css": [
+      "assets/MelodyMenu-D3gRxf1n.css"
+    ]
+  },
+  "_SocialLinks-D7rK2udp.js": {
+    "file": "assets/SocialLinks-D7rK2udp.js",
+    "name": "SocialLinks",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_book-open-Beqg8opW.js": {
+    "file": "assets/book-open-Beqg8opW.js",
+    "name": "book-open",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_dist-Zsw46FvV.js": {
+    "file": "assets/dist-Zsw46FvV.js",
+    "name": "dist",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_eye-off-DB96A5zn.js": {
+    "file": "assets/eye-off-DB96A5zn.js",
+    "name": "eye-off",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_geometry-DJ03TlTE.js": {
+    "file": "assets/geometry-DJ03TlTE.js",
+    "name": "geometry",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_motionEngine-BGYE9aXb.css": {
+    "file": "assets/motionEngine-BGYE9aXb.css",
+    "src": "_motionEngine-BGYE9aXb.css"
+  },
+  "_motionEngine-rv0KFDcA.js": {
+    "file": "assets/motionEngine-rv0KFDcA.js",
+    "name": "motionEngine",
+    "imports": [
+      "index.html"
+    ],
+    "dynamicImports": [
+      "_dist-Zsw46FvV.js",
+      "node_modules/@tensorflow-models/pose-detection/dist/pose-detection.esm.js",
+      "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js",
+      "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js"
+    ],
+    "css": [
+      "assets/motionEngine-BGYE9aXb.css"
+    ]
+  },
+  "_shared-BTKN9A2U.js": {
+    "file": "assets/shared-BTKN9A2U.js",
+    "name": "shared",
+    "imports": [
+      "index.html",
+      "_dist-Zsw46FvV.js"
+    ]
+  },
+  "_square-hzNr6cT_.js": {
+    "file": "assets/square-hzNr6cT_.js",
+    "name": "square",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-ClRWTH_h.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/components/play/PlayView.tsx",
+      "src/components/play/MobilePlay.tsx",
+      "src/components/academy/AcademyShell.tsx",
+      "src/components/avatar/AvatarLabView.tsx"
+    ],
+    "css": [
+      "assets/index-iimg-oX0.css"
+    ]
+  },
+  "node_modules/@tensorflow-models/pose-detection/dist/pose-detection.esm.js": {
+    "file": "assets/pose-detection.esm-N_tSDGnF.js",
+    "name": "pose-detection.esm",
+    "src": "node_modules/@tensorflow-models/pose-detection/dist/pose-detection.esm.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_dist-Zsw46FvV.js",
+      "_shared-BTKN9A2U.js"
+    ]
+  },
+  "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js": {
+    "file": "assets/dist-DLg6uqU1.js",
+    "name": "dist",
+    "src": "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_dist-Zsw46FvV.js",
+      "_shared-BTKN9A2U.js"
+    ]
+  },
+  "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js": {
+    "file": "assets/dist-Bh6Op0Ku.js",
+    "name": "dist",
+    "src": "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_dist-Zsw46FvV.js",
+      "_shared-BTKN9A2U.js"
+    ]
+  },
+  "src/components/academy/AcademyShell.tsx": {
+    "file": "assets/AcademyShell-D4UPjiGE.js",
+    "name": "AcademyShell",
+    "src": "src/components/academy/AcademyShell.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_SocialLinks-D7rK2udp.js",
+      "index.html",
+      "_geometry-DJ03TlTE.js",
+      "_ChallengeStrip-Di07jWDO.js",
+      "_BrandControls-CJmKf_17.js",
+      "_book-open-Beqg8opW.js",
+      "_eye-off-DB96A5zn.js",
+      "_motionEngine-rv0KFDcA.js"
+    ]
+  },
+  "src/components/avatar/AvatarLabView.tsx": {
+    "file": "assets/AvatarLabView-CGnAOCv3.js",
+    "name": "AvatarLabView",
+    "src": "src/components/avatar/AvatarLabView.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_motionEngine-rv0KFDcA.js",
+      "index.html",
+      "_eye-off-DB96A5zn.js",
+      "_BrandControls-CJmKf_17.js",
+      "_square-hzNr6cT_.js"
+    ]
+  },
+  "src/components/play/MobilePlay.tsx": {
+    "file": "assets/MobilePlay-7O7G-vbI.js",
+    "name": "MobilePlay",
+    "src": "src/components/play/MobilePlay.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_MelodyMenu-XseP4NG9.js",
+      "_SocialLinks-D7rK2udp.js",
+      "index.html",
+      "_book-open-Beqg8opW.js",
+      "_BrandControls-CJmKf_17.js"
+    ],
+    "dynamicImports": [
+      "src/components/play/PlayHeroCanvas.tsx"
+    ],
+    "css": [
+      "assets/MobilePlay-BSzprEJm.css"
+    ]
+  },
+  "src/components/play/PlayHeroCanvas.tsx": {
+    "file": "assets/PlayHeroCanvas-5MBv1Nys.js",
+    "name": "PlayHeroCanvas",
+    "src": "src/components/play/PlayHeroCanvas.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_MelodyMenu-XseP4NG9.js",
+      "_geometry-DJ03TlTE.js",
+      "index.html",
+      "_motionEngine-rv0KFDcA.js",
+      "_BrandControls-CJmKf_17.js"
+    ],
+    "css": [
+      "assets/PlayHeroCanvas-DnUgcQHB.css"
+    ]
+  },
+  "src/components/play/PlayView.tsx": {
+    "file": "assets/PlayView-nyAXo69-.js",
+    "name": "PlayView",
+    "src": "src/components/play/PlayView.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_MelodyMenu-XseP4NG9.js",
+      "_SocialLinks-D7rK2udp.js",
+      "index.html",
+      "_ChallengeStrip-Di07jWDO.js",
+      "_BrandControls-CJmKf_17.js",
+      "src/components/play/PlayHeroCanvas.tsx"
+    ]
+  }
+}

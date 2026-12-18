@@ -1,0 +1,102 @@
+/* Keep the score in its own column even when controls need a second row. */
+.mp-hero-gradient:not(.mp-pocket) .mp-game-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  container: dock / inline-size;
+}
+.mp-game-score {
+  min-width: 180px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.mp-game-actions > button {
+  white-space: nowrap;
+}
+@container dock (max-width: 1450px) {
+  .mp-game-actions {
+    gap: 7px;
+  }
+  .mp-game-actions button {
+    padding-inline: 11px;
+  }
+  .mp-game-actions > span:first-child {
+    display: none;
+  }
+}
+@container dock (max-width: 1280px) {
+  .mp-game-score {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 100px;
+  }
+  .mp-game-actions > button:last-child {
+    display: none;
+  }
+}
+@container dock (max-width: 1100px) {
+  .mp-game-actions > button:is([aria-label='Share score'], [aria-pressed]) span {
+    display: none;
+  }
+  .mp-game-actions > button:is([aria-label='Share score'], [aria-pressed]) {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .mp-game-actions .mp-progress-button b {
+    display: none;
+  }
+}
+/* Reserve the longer camera and gesture labels before tracking starts. */
+@container dock (min-width: 500px) {
+  .mp-game-actions > button[aria-label$='camera'] {
+    min-width: 150px;
+    justify-content: center;
+  }
+}
+
+.mp-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--mp-line);
+  border-radius: 99px;
+  background: var(--mp-surface);
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mp-action svg {
+  width: 19px;
+  height: 19px;
+}
+.mp-action:hover {
+  background: var(--mp-sage);
+}
+.mp-action[aria-label='Resume game'] {
+  background: #8ef012;
+  color: #101510;
+}
+.mp-round-time {
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+}
+.mp-pocket .mp-game-actions .mp-melody-trigger :is(span, svg:last-child) {
+  display: none;
+}
+@media (max-width: 420px) {
+  .mp-pocket .mp-game-actions > button[aria-label$='camera'] span,
+  .mp-pocket .mp-game-actions .mp-action[aria-label^='Start a new'] svg {
+    display: none;
+  }
+  .mp-pocket .mp-game-actions[role='group'] > button {
+    padding-inline: 4px;
+  }
+}
+@container dock (max-width: 1150px) {
+  .mp-game-actions .mp-melody-trigger :is(span, svg:last-child) {
+    display: none;
+  }
+}
